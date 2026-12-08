@@ -1,0 +1,417 @@
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  X,
+  Minus,
+  Plus,
+  Trash2,
+  MapPin,
+  Navigation,
+  Loader2,
+  Truck,
+  Send,
+  ShoppingBag,
+  Banknote,
+  Smartphone,
+  AlertCircle,
+} from 'lucide-react';
+import { useCart } from '@/context/CartContext';
+import { QUARTIERS, PAYMENT_METHODS, WHATSAPP_NUMBER, formatFCFA } from '@/data/products';
+
+type GeoState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'ok'; lat: string; lng: string; link: string }
+  | { status: 'error'; message: string };
+
+const PAYMENT_ICONS: Record<string, typeof Banknote> = {
+  cash: Banknote,
+  mtn: Smartphone,
+  airtel: Smartphone,
+};
+
+export default function CartDrawer() {
+  const { lines, add, remove, clear, total, isOpen, setOpen } = useCart();
+  const [name, setName] = useState('');
+  const [quartier, setQuartier] = useState('');
+  const [payment, setPayment] = useState('');
+  const [geo, setGeo] = useState<GeoState>({ status: 'idle' });
+  const [error, setError] = useState('');
+
+  const detectPosition = () => {
+    if (!('geolocation' in navigator)) {
+      setGeo({ status: 'error', message: "La géolocalisation n'est pas disponible sur cet appareil." });
+      return;
+    }
+    setGeo({ status: 'loading' });
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        setGeo({ status: 'ok', lat, lng, link: `https://maps.google.com/?q=${lat},${lng}` });
+      },
+      (err) => {
+        setGeo({
+          status: 'error',
+          message:
+            err.code === err.PERMISSION_DENIED
+              ? 'Position refusée. Autorisez la géolocalisation ou précisez votre adresse dans le récapitulatif.'
+              : "Impossible de détecter votre position. Réessayez ou précisez votre adresse.",
+        });
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
+    );
+  };
+
+  const submit = () => {
+    if (lines.length === 0) return;
+    if (!name.trim() || !quartier || !payment) {
+      setError('Merci de renseigner votre nom, votre quartier et le mode de paiement.');
+      return;
+    }
+    setError('');
+
+    const rows = lines.map(
+      (l, i) => `${i + 1}. ${l.product.name} x${l.qty} — ${formatFCFA(l.product.price * l.qty)}`,
+    );
+
+    const message = [
+      '🛵 *NOUVELLE COMMANDE — YA BISO DAMAGE* 🍕',
+      '',
+      '🧾 *Récapitulatif de la commande :*',
+      ...rows,
+      '',
+      `🚚 Livraison : GRATUITE (0 FCFA)`,
+      `💰 *TOTAL : ${formatFCFA(total)}*`,
+      '',
+      `👤 Nom du client : ${name.trim()}`,
+      `📍 Quartier : ${quartier}`,
+      geo.status === 'ok' ? `🗺️ Position GPS exacte : ${geo.link}` : '',
+      `💳 Paiement : ${PAYMENT_METHODS.find((p) => p.id === payment)?.label}`,
+      '',
+      'Merci de confirmer ma commande, je vous remercie ! 🙏',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
+  };
+
+  const resetForm = () => {
+    setName('');
+    setQuartier('');
+    setPayment('');
+    setGeo({ status: 'idle' });
+    setError('');
+  };
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-50 bg-ink-950/70 backdrop-blur-sm"
+          />
+          <motion.aside
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ type: 'spring', stiffness: 300, damping: 32 }}
+            className="fixed right-0 top-0 z-50 h-full w-full max-w-md bg-ink-900/95 backdrop-blur-2xl border-l border-white/10 flex flex-col shadow-2xl"
+          >
+            <div className="flex items-center justify-between px-6 py-5 border-b border-white/8">
+              <h2 className="font-display font-extrabold text-lg text-white flex items-center gap-2.5">
+                <ShoppingBag className="w-5 h-5 text-brand-gold" />
+                Votre panier
+                {lines.length > 0 && (
+                  <span className="text-sm font-semibold text-white/50">
+                    ({lines.reduce((s, l) => s + l.qty, 0)} article
+                    {lines.reduce((s, l) => s + l.qty, 0) > 1 ? 's' : ''})
+                  </span>
+                )}
+              </h2>
+              <motion.button
+                whileTap={{ scale: 0.88 }}
+                onClick={() => setOpen(false)}
+                aria-label="Fermer le panier"
+                className="flex h-9 w-9 items-center justify-center rounded-xl glass text-white/70 hover:text-white transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </motion.button>
+            </div>
+
+            {lines.length === 0 ? (
+              <div className="flex-1 flex flex-col items-center justify-center gap-4 px-8 text-center">
+                <motion.div
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: 'spring', stiffness: 200, damping: 15 }}
+                  className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-brand-green/20 to-brand-orange/20"
+                >
+                  <ShoppingBag className="w-9 h-9 text-white/40" />
+                </motion.div>
+                <p className="font-display font-bold text-white">Votre panier est vide</p>
+                <p className="text-sm text-white/50">
+                  Ajoutez vos plats préférés depuis le menu et régalez-vous !
+                </p>
+                <button
+                  onClick={() => setOpen(false)}
+                  className="mt-2 rounded-full bg-gradient-to-r from-brand-green to-brand-orange px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand-green/25"
+                >
+                  Voir le menu
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+                  <AnimatePresence initial={false}>
+                    {lines.map((l) => (
+                      <motion.div
+                        key={l.product.id}
+                        layout
+                        initial={{ opacity: 0, x: 40 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: 40, height: 0, marginBottom: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="flex gap-4 glass rounded-2xl p-3"
+                      >
+                        <img
+                          src={l.product.image}
+                          alt={l.product.name}
+                          className="h-16 w-16 rounded-xl object-cover shrink-0"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-semibold text-white truncate">{l.product.name}</p>
+                          <p className="text-xs text-brand-gold font-bold mt-0.5">
+                            {formatFCFA(l.product.price)}
+                          </p>
+                          <div className="mt-2 flex items-center gap-2">
+                            <motion.button
+                              whileTap={{ scale: 0.85 }}
+                              onClick={() => remove(l.product.id)}
+                              aria-label="Retirer un article"
+                              className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/8 text-white/80 hover:bg-white/15 transition-colors"
+                            >
+                              <Minus className="w-3.5 h-3.5" />
+                            </motion.button>
+                            <motion.span
+                              key={l.qty}
+                              initial={{ scale: 1.3 }}
+                              animate={{ scale: 1 }}
+                              className="min-w-6 text-center text-sm font-bold text-white"
+                            >
+                              {l.qty}
+                            </motion.span>
+                            <motion.button
+                              whileTap={{ scale: 0.85 }}
+                              onClick={() => add(l.product)}
+                              aria-label="Ajouter un article"
+                              className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-r from-brand-green to-brand-orange text-white"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                            </motion.button>
+                            <button
+                              onClick={() => remove(l.product.id)}
+                              className="ml-auto text-white/30 hover:text-red-400 transition-colors"
+                              aria-label="Supprimer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+
+                  <div className="space-y-3.5">
+                    <div>
+                      <label htmlFor="customer-name" className="text-xs font-semibold uppercase tracking-wider text-white/60">
+                        Nom du client
+                      </label>
+                      <input
+                        id="customer-name"
+                        type="text"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Ex : Jean MBOUSSA"
+                        className="mt-2 w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:border-brand-gold/50 focus:outline-none focus:ring-2 focus:ring-brand-gold/20 transition"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="quartier" className="text-xs font-semibold uppercase tracking-wider text-white/60">
+                        Quartier de Brazzaville
+                      </label>
+                      <select
+                        id="quartier"
+                        value={quartier}
+                        onChange={(e) => setQuartier(e.target.value)}
+                        className="mt-2 w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-sm text-white focus:border-brand-gold/50 focus:outline-none focus:ring-2 focus:ring-brand-gold/20 transition appearance-none"
+                      >
+                        <option value="" className="bg-ink-900">
+                          Choisissez votre quartier
+                        </option>
+                        {QUARTIERS.map((q) => (
+                          <option key={q} value={q} className="bg-ink-900">
+                            {q}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <span className="text-xs font-semibold uppercase tracking-wider text-white/60">
+                        Position GPS
+                      </span>
+                      {geo.status === 'ok' ? (
+                        <motion.div
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className="mt-2 flex items-start gap-3 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3"
+                        >
+                          <Navigation className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
+                          <div className="text-xs text-emerald-200">
+                            <p className="font-semibold">Position détectée !</p>
+                            <a
+                              href={geo.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline underline-offset-2 hover:text-emerald-100 break-all"
+                            >
+                              Voir sur Google Maps
+                            </a>
+                          </div>
+                        </motion.div>
+                      ) : (
+                        <motion.button
+                          whileTap={{ scale: 0.97 }}
+                          onClick={detectPosition}
+                          disabled={geo.status === 'loading'}
+                          className="mt-2 w-full inline-flex items-center justify-center gap-2 rounded-xl border border-brand-gold/40 bg-brand-gold/10 px-4 py-3 text-sm font-bold text-brand-gold hover:bg-brand-gold/20 transition-colors disabled:opacity-60"
+                        >
+                          {geo.status === 'loading' ? (
+                            <>
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                              Détection en cours…
+                            </>
+                          ) : (
+                            <>
+                              <MapPin className="w-4 h-4" />
+                              Détecter ma position GPS exacte
+                            </>
+                          )}
+                        </motion.button>
+                      )}
+                      {geo.status === 'error' && (
+                        <p className="mt-2 text-xs text-amber-300/90 flex items-start gap-1.5">
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                          {geo.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <span className="text-xs font-semibold uppercase tracking-wider text-white/60">
+                        Mode de paiement
+                      </span>
+                      <div className="mt-2 grid grid-cols-1 gap-2">
+                        {PAYMENT_METHODS.map((p) => {
+                          const Icon = PAYMENT_ICONS[p.id];
+                          const selected = payment === p.id;
+                          return (
+                            <button
+                              key={p.id}
+                              onClick={() => setPayment(p.id)}
+                              className={`relative flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-left transition-all duration-300 ${
+                                selected
+                                  ? 'border border-brand-gold/50 bg-brand-gold/10 text-white'
+                                  : 'border border-white/10 bg-white/5 text-white/70 hover:bg-white/10'
+                              }`}
+                            >
+                              <Icon
+                                className={`w-5 h-5 ${selected ? 'text-brand-gold' : 'text-white/40'}`}
+                              />
+                              {p.label}
+                              {selected && (
+                                <motion.span
+                                  layoutId="payment-check"
+                                  className="ml-auto h-2 w-2 rounded-full bg-brand-gold shadow-[0_0_8px_rgba(245,158,11,0.8)]"
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="border-t border-white/8 px-6 py-5 space-y-4 bg-ink-950/60">
+                  <div className="space-y-1.5 text-sm">
+                    <div className="flex justify-between text-white/60">
+                      <span>Sous-total</span>
+                      <span>{formatFCFA(total)}</span>
+                    </div>
+                    <div className="flex justify-between text-emerald-400 font-semibold">
+                      <span className="flex items-center gap-1.5">
+                        <Truck className="w-4 h-4" />
+                        Livraison
+                      </span>
+                      <span>0 FCFA (GRATUIT)</span>
+                    </div>
+                    <div className="flex justify-between font-display text-lg font-extrabold text-white pt-1">
+                      <span>Total</span>
+                      <span className="text-gradient-brand animate-gradient-x">
+                        {formatFCFA(total)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {error && (
+                    <motion.p
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="flex items-start gap-1.5 text-xs text-amber-300"
+                    >
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                      {error}
+                    </motion.p>
+                  )}
+
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.97 }}
+                    onClick={submit}
+                    className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-brand-green via-emerald-600 to-brand-orange bg-[length:200%_auto] px-6 py-4 font-display text-sm font-bold text-white shadow-xl shadow-brand-green/30 transition-[background-position] duration-500 hover:bg-right"
+                  >
+                    <Send className="w-5 h-5" />
+                    Envoyer ma commande sur WhatsApp
+                  </motion.button>
+
+                  <div className="flex items-center justify-between text-xs">
+                    <button
+                      onClick={clear}
+                      className="text-white/40 hover:text-red-400 transition-colors underline underline-offset-2"
+                    >
+                      Vider le panier
+                    </button>
+                    <button
+                      onClick={resetForm}
+                      className="text-white/40 hover:text-white/70 transition-colors underline underline-offset-2"
+                    >
+                      Réinitialiser le formulaire
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </motion.aside>
+        </>
+      )}
+    </AnimatePresence>
+  );
+}
