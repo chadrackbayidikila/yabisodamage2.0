@@ -2,9 +2,9 @@
 
 ## Product intent & audience
 
-- YA BISO DAMAGE : plateforme de livraison express de repas (pizzas, plats, yaourts artisanaux, boissons LOCO) à Brazzaville, Congo.
-- Cible : étudiants, travailleurs de bureau, familles, soirées entre amis — livraison gratuite partout en ville.
-- Conversion via WhatsApp (+242 06 686 9256) avec récap structuré, GPS et choix du quartier/paiement.
+- YA BISO DAMAGE : plateforme de livraison express de repas (pizzas, plats, yaourts artisanaux, boissons) à Brazzaville, Congo.
+- Cible : étudiants, travailleurs de bureau, familles, soirées entre amis.
+- Conversion via WhatsApp (+242 06 686 9256) avec récap structuré, GPS et choix du quartier/paiement ; le client envoie lui-même le message prérempli.
 
 ## Brand personality & voice
 
@@ -13,24 +13,27 @@
 
 ## Visual design & UX direction
 
+- Design validé par le client — aucune refonte demandée ; préserver couleurs, structure, présentation et fonctionnalités existantes lors des mises à jour.
 - Dark luxueux : fonds #070b09 / #0f1713, cartes glassmorphism, dégradé signature Vert Émeraude (#15803d) → Orange Vif (#ea580c), accents dorés (#f59e0b). Polices : Sora + Inter.
-- Animations Framer Motion : scroll reveal, parallaxe subtile, 3D tilt + hover glow sur cartes, badge panier animé, onglets de filtrage à pilule glissante, marquee promo en haut.
-- Sections : navbar sticky glass, hero avec titre en dégradé animé et badges flottants, catalogue (8 produits, filtres Tout/Pizzas/Yaourts/Plats & Grillades/Boissons LOCO), 3 étapes "Comment ça marche", section histoire avec carte signature, footer.
-- Panier : drawer latéral, quantités, total FCFA, livraison 0 FCFA ; formulaire avec nom, quartier (9 quartiers prédéfinis), GPS via navigator.geolocation → lien Google Maps, paiement (Espèces, MTN MoMo, Airtel Money), envoi wa.me.
-- Logo : image fournie par le client (`IMG_1528.jpeg`), affichée en carré arrondi avec zoom au survol, dans la navbar et le footer. Ne pas recréer d'icône de logo par défaut — utiliser l'image client.
-- Mobile-first, parfait sur iPhone ; build/typecheck sans erreur.
+- Animations Framer Motion : scroll reveal, parallaxe subtile, 3D tilt + hover glow sur cartes, badge panier animé, filtres à pilule glissante, marquee promo.
+- Sections : navbar sticky glass, hero avec titre en dégradé animé, catalogue filtré, « Comment ça marche », histoire, footer.
+- Panier : drawer latéral, quantités, totaux FCFA, quartier (9 prédéfinis), GPS → lien Google Maps, paiement (Espèces, MTN MoMo, Airtel Money).
+- Logo : image client (`IMG_1528.jpeg`) en carré arrondi dans navbar/footer ; icônes d'action en lucide-react.
+- Mobile-first, parfait sur iPhone ; typecheck et build sans erreur (2 avertissements préexistants tolérés dans le contexte du panier).
 
 ## Decisions, constraints & rationale
 
-- Stack : Vite + React, Tailwind, Framer Motion (installé pour ce projet), lucide-react pour icônes.
-- Panier via React Context ; filtrage par state React plutôt qu'approche DOM classique.
-- Client a demandé le remplacement du logo icône (couverts en X) par son image de marque ; seule l'image logo a changé, les icônes d'action (panier, boutons) restent en lucide-react.
-- Visuels produits : photos réelles récupérées en externe (imports d'images).
-- Prix en FCFA codés en dur dans les données produits.
+- Stack : Vite + React, Tailwind, Framer Motion, lucide-react. Panier via React Context ; catalogues et prix en FCFA codés en dur dans `src/data/products.ts` avec photos réelles importées.
+- Fichiers clés : `src/data/products.ts`, `src/components/CartDrawer.tsx`, `Menu.tsx`, `Hero.tsx`, `HowItWorks.tsx`, `Marquee.tsx`, `Footer.tsx`.
+- Catalogue actuel : « Plats et Grillades » = exactement 6 plats (Spaghettis viande 2599, Riz viande 2599, Couscous viande 3099, Banane viande 3099, Atiéké petite 2599 / grande 3099). « Boissons » (renommée depuis « Boissons LOCO ») = exactement 7 (Jus de gingembre 100, Jus de bissap 100, Fanta 500, Coca-Cola 500, Reaktor 500, Orangina 500, Vody 1000). Pizzas et autres catégories conservées intactes.
+- Règles de livraison implémentées dans une fonction dédiée : gratuite ssi le panier contient un produit « Plats et Grillades » ET aucune pizza ; sinon payante (pizza = priorité payante même avec un plat ; boissons seules = payante). Ne jamais afficher un montant fixe pour la livraison payante.
+- Mentions obligatoires, identiques dans le panier et le message WhatsApp : « Livraison : GRATUITE » / « Livraison : À calculer selon le quartier » ; panier : « Frais de livraison à calculer selon votre quartier ».
+- Les anciennes promesses générales de gratuité dans les textes marketing (hero, marquee, footer, etc.) ont été remplacées pour rester cohérentes avec les nouvelles règles.
+- Quartier toujours requis quand la livraison est payante, pour calcul des frais par l'équipe.
 
 ## Open questions & assumptions
 
-- Catalogue statique pré-rempli ; pas de backend ni de gestion de stock réelle pour l'instant.
-- Prix et numéros de contact supposés stables ; confirmation souhaitée si le menu évolue.
-- Zone de livraison : les 9 quartiers listés ; hypothèse que la livraison reste 100 % gratuite sur tout Brazzaville.
-- Utilisation éventuelle du logo image dans d'autres contextes (favicon, partages) non encore demandée.
+- Pas de backend ni gestion de stock ; catalogue statique.
+- Montant réel des frais de livraison payants non défini — dépend du quartier, calculé manuellement par l'équipe.
+- Vody (1 000 FCFA) supposé être une eau ; confirmation du client souhaitée.
+- Usage du logo image en favicon/partages non encore demandé.

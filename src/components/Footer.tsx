@@ -27,7 +27,7 @@ export default function Footer() {
             </div>
             <p className="mt-4 text-sm leading-relaxed text-white/50 max-w-xs">
               La livraison express de repas, pizzas, desserts artisanaux et boissons à Brazzaville.
-              Livraison 100% gratuite, partout en ville.
+              Livraison gratuite avec les plats. Frais calculés selon le quartier pour les autres commandes.
             </p>
             <div className="mt-5 flex gap-3">
               {SOCIALS.map((s) => (

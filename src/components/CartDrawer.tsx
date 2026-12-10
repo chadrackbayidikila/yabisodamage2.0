@@ -16,7 +16,13 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
-import { QUARTIERS, PAYMENT_METHODS, WHATSAPP_NUMBER, formatFCFA } from '@/data/products';
+import {
+  QUARTIERS,
+  PAYMENT_METHODS,
+  WHATSAPP_NUMBER,
+  formatFCFA,
+  getDeliveryInfo,
+} from '@/data/products';
 
 type GeoState =
   | { status: 'idle' }
@@ -32,6 +38,7 @@ const PAYMENT_ICONS: Record<string, typeof Banknote> = {
 
 export default function CartDrawer() {
   const { lines, add, remove, clear, total, isOpen, setOpen } = useCart();
+  const delivery = getDeliveryInfo(lines.map((line) => line.product));
   const [name, setName] = useState('');
   const [quartier, setQuartier] = useState('');
   const [payment, setPayment] = useState('');
@@ -81,8 +88,8 @@ export default function CartDrawer() {
       '🧾 *Récapitulatif de la commande :*',
       ...rows,
       '',
-      `🚚 Livraison : GRATUITE (0 FCFA)`,
-      `💰 *TOTAL : ${formatFCFA(total)}*`,
+      `🚚 ${delivery.label}`,
+      `💰 *${delivery.isFree ? 'TOTAL' : 'MONTANT DES PRODUITS'} : ${formatFCFA(total)}*`,
       '',
       `👤 Nom du client : ${name.trim()}`,
       `📍 Quartier : ${quartier}`,
@@ -356,15 +363,21 @@ export default function CartDrawer() {
                       <span>Sous-total</span>
                       <span>{formatFCFA(total)}</span>
                     </div>
-                    <div className="flex justify-between text-emerald-400 font-semibold">
-                      <span className="flex items-center gap-1.5">
-                        <Truck className="w-4 h-4" />
-                        Livraison
-                      </span>
-                      <span>0 FCFA (GRATUIT)</span>
+                    <div
+                      className={`rounded-xl border px-3 py-3 ${
+                        delivery.isFree
+                          ? 'border-emerald-400/25 bg-emerald-500/10 text-emerald-300'
+                          : 'border-brand-gold/30 bg-brand-gold/10 text-brand-gold'
+                      }`}
+                    >
+                      <div className="flex items-start gap-2 font-semibold">
+                        <Truck className="w-4 h-4 mt-0.5 shrink-0" />
+                        <span>{delivery.label}</span>
+                      </div>
+                      <p className="mt-1 pl-6 text-xs text-white/55">{delivery.helper}</p>
                     </div>
                     <div className="flex justify-between font-display text-lg font-extrabold text-white pt-1">
-                      <span>Total</span>
+                      <span>{delivery.isFree ? 'Total' : 'Total hors livraison'}</span>
                       <span className="text-gradient-brand animate-gradient-x">
                         {formatFCFA(total)}
                       </span>

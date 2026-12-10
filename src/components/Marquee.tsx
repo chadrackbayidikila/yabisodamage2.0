@@ -3,9 +3,9 @@ import { Flame, Truck } from 'lucide-react';
 const CONTENT = (
   <>
     <Flame className="w-4 h-4 text-ink-950 shrink-0" />
-    <span className="font-bold">PROMO BRAZZAVILLE : LIVRAISON 100 % GRATUITE SUR TOUTES VOS COMMANDES</span>
+    <span className="font-bold">PROMO BRAZZAVILLE : LIVRAISON GRATUITE AVEC LES PLATS</span>
     <Truck className="w-4 h-4 text-ink-950 shrink-0" />
-    <span className="font-semibold">EXPRESS PARTOUT EN VILLE</span>
+    <span className="font-semibold">FRAIS CALCULÉS SELON LE QUARTIER</span>
   </>
 );
 
