@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { UtensilsCrossed, ShoppingBag } from 'lucide-react';
+import { ShoppingBag } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 
 const LINKS = [
@@ -32,9 +32,13 @@ export default function Navbar() {
             <motion.div
               whileHover={{ rotate: -8, scale: 1.08 }}
               transition={{ type: 'spring', stiffness: 300 }}
-              className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-green to-brand-orange flex items-center justify-center shadow-lg shadow-brand-green/30"
+              className="w-10 h-10 rounded-xl overflow-hidden shadow-lg shadow-brand-green/30"
             >
-              <UtensilsCrossed className="w-5 h-5 text-white" strokeWidth={2.4} />
+              <img
+                src="/IMG_1528.jpeg"
+                alt="Logo YA BISO DAMAGE"
+                className="w-full h-full object-cover"
+              />
             </motion.div>
             <div className="leading-tight">
               <span className="font-display font-extrabold text-base sm:text-lg text-white tracking-tight">
