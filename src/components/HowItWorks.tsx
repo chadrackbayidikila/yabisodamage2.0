@@ -16,8 +16,8 @@ const STEPS = [
   },
   {
     icon: Truck,
-    title: 'Livraison gratuite & rapide',
-    text: 'Paiement à la livraison, MTN MoMo ou Airtel Money. Zéro frais de transport, en moins de 30 minutes.',
+    title: 'Livraison rapide, frais transparents',
+    text: 'Les plats sont livrés gratuitement. Pour les autres commandes, les frais sont calculés selon votre quartier.',
     accent: 'from-brand-orange to-rose-400',
   },
 ];

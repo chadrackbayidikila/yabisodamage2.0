@@ -10,12 +10,18 @@ export type Product = {
 
 export type CategoryId = 'pizzas' | 'yaourts' | 'plats' | 'boissons';
 
+export type DeliveryInfo = {
+  isFree: boolean;
+  label: 'Livraison : GRATUITE' | 'Livraison : À calculer selon le quartier';
+  helper: 'Livraison incluse' | 'Frais de livraison à calculer selon votre quartier.';
+};
+
 export const CATEGORIES: { id: 'all' | CategoryId; label: string }[] = [
   { id: 'all', label: 'Tout' },
   { id: 'pizzas', label: 'Pizzas' },
   { id: 'yaourts', label: 'Yaourts Maison' },
   { id: 'plats', label: 'Plats & Grillades' },
-  { id: 'boissons', label: 'Boissons LOCO' },
+  { id: 'boissons', label: 'Boissons' },
 ];
 
 export const PRODUCTS: Product[] = [
@@ -77,23 +83,121 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 7,
-    name: 'Canette LOCO Vodka Energy (250ml)',
-    description: 'Le cocktail N°1 servi glacé',
-    price: 1000,
+    name: 'Spaghettis viande',
+    description: 'Spaghettis généreux, viande mijotée et sauce maison',
+    price: 2599,
     image:
-      'https://images.pexels.com/photos/17423286/pexels-photo-17423286.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    category: 'boissons',
-    badge: '18+',
+      'https://images.pexels.com/photos/34382330/pexels-photo-34382330.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'plats',
   },
   {
     id: 8,
-    name: 'Poulet Braisé + Alloco',
-    description: 'Demi-poulet épicé maison & bananes plantains dorées',
-    price: 3500,
+    name: 'Riz viande',
+    description: 'Riz parfumé accompagné de viande tendre et assaisonnée',
+    price: 2599,
+    image:
+      'https://images.pexels.com/photos/18805640/pexels-photo-18805640.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'plats',
+  },
+  {
+    id: 9,
+    name: 'Couscous viande',
+    description: 'Couscous moelleux, viande savoureuse et légumes fondants',
+    price: 3099,
+    image:
+      'https://images.pexels.com/photos/1618952/pexels-photo-1618952.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'plats',
+  },
+  {
+    id: 10,
+    name: 'Banane viande',
+    description: 'Bananes plantain dorées et viande généreusement assaisonnée',
+    price: 3099,
     image:
       'https://images.pexels.com/photos/27556985/pexels-photo-27556985.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     category: 'plats',
     badge: 'Spécialité',
+  },
+  {
+    id: 11,
+    name: 'Atiéké – petite portion',
+    description: 'Atiéké frais servi avec une portion généreuse de viande',
+    price: 2599,
+    image:
+      'https://images.pexels.com/photos/13994299/pexels-photo-13994299.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'plats',
+  },
+  {
+    id: 12,
+    name: 'Atiéké – grande portion',
+    description: 'Grande portion d’atiéké frais et viande savoureuse',
+    price: 3099,
+    image:
+      'https://images.pexels.com/photos/40262791/pexels-photo-40262791.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'plats',
+  },
+  {
+    id: 13,
+    name: 'Jus de gingembre',
+    description: 'Jus maison frais et relevé, servi bien frais',
+    price: 100,
+    image:
+      'https://images.pexels.com/photos/15267076/pexels-photo-15267076.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'boissons',
+  },
+  {
+    id: 14,
+    name: 'Jus de bissap',
+    description: 'Bissap frais, parfumé et légèrement sucré',
+    price: 100,
+    image:
+      'https://images.pexels.com/photos/15267076/pexels-photo-15267076.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'boissons',
+  },
+  {
+    id: 15,
+    name: 'Fanta',
+    description: 'Canette pétillante à l’orange, servie fraîche',
+    price: 500,
+    image:
+      'https://images.pexels.com/photos/37172752/pexels-photo-37172752.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'boissons',
+  },
+  {
+    id: 16,
+    name: 'Coca-Cola',
+    description: 'Boisson pétillante iconique, servie bien fraîche',
+    price: 500,
+    image:
+      'https://images.pexels.com/photos/4113660/pexels-photo-4113660.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'boissons',
+  },
+  {
+    id: 17,
+    name: 'Reaktor',
+    description: 'Boisson énergisante servie glacée',
+    price: 500,
+    image:
+      'https://images.pexels.com/photos/15267076/pexels-photo-15267076.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'boissons',
+  },
+  {
+    id: 18,
+    name: 'Orangina',
+    description: 'Boisson pétillante à l’orange avec pulpe',
+    price: 500,
+    image:
+      'https://images.pexels.com/photos/37172752/pexels-photo-37172752.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'boissons',
+  },
+  {
+    id: 19,
+    name: 'Vody',
+    description: 'Boisson fraîche à déguster bien glacée',
+    price: 1000,
+    image:
+      'https://images.pexels.com/photos/15267076/pexels-photo-15267076.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'boissons',
   },
 ];
 
@@ -116,6 +220,18 @@ export const PAYMENT_METHODS = [
   { id: 'mtn', label: 'MTN MoMo' },
   { id: 'airtel', label: 'Airtel Money' },
 ];
+
+export function getDeliveryInfo(products: Product[]): DeliveryInfo {
+  const hasPizza = products.some((product) => product.category === 'pizzas');
+  const hasPlat = products.some((product) => product.category === 'plats');
+  const isFree = hasPlat && !hasPizza;
+
+  return {
+    isFree,
+    label: isFree ? 'Livraison : GRATUITE' : 'Livraison : À calculer selon le quartier',
+    helper: isFree ? 'Livraison incluse' : 'Frais de livraison à calculer selon votre quartier.',
+  };
+}
 
 export function formatFCFA(amount: number): string {
   return `${amount.toLocaleString('fr-FR')} FCFA`;
