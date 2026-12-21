@@ -1,20 +1,10 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { deflateSync } from 'node:zlib';
-const crc = b => { let c = 0xffffffff; for (const x of b) { c ^= x; for (let k=0;k<8;k++) c = (c>>>1)^((c&1)?0xedb88320:0); } return (c^0xffffffff)>>>0; };
-function chunk(type,data) { const t=Buffer.from(type), n=Buffer.alloc(4), c=Buffer.alloc(4); n.writeUInt32BE(data.length); c.writeUInt32BE(crc(Buffer.concat([t,data]))); return Buffer.concat([n,t,data,c]); }
-function icon(size,maskable=false) {
- const raw=Buffer.alloc((size*4+1)*size);
- for(let y=0;y<size;y++) for(let x=0;x<size;x++) {
-  const u=(x+.5)/size, v=(y+.5)/size, t=(u+v)/2;
-  const px=(u-.5)/(maskable?.72:1)+.5, py=(v-.5)/(maskable?.72:1)+.5;
-  const fork=(px>=.31&&px<=.35&&py>=.29&&py<=.48)||(px>=.39&&px<=.43&&py>=.29&&py<=.48)||(px>=.47&&px<=.51&&py>=.29&&py<=.48)||(px>=.31&&px<=.51&&py>=.44&&py<=.53)||(px>=.385&&px<=.435&&py>=.50&&py<=.75);
-  const knife=(px>=.62&&px<=.68&&py>=.29&&py<=.75)||(px>=.57&&px<=.68&&py>=.36&&py<=.55);
-  const i=y*(size*4+1)+1+x*4;
-  raw[i]=fork||knife?255:Math.round(36+201*t); raw[i+1]=fork||knife?255:Math.round(133-36*t); raw[i+2]=fork||knife?255:Math.round(68-68*t); raw[i+3]=255;
- }
- const h=Buffer.alloc(13); h.writeUInt32BE(size,0); h.writeUInt32BE(size,4); h[8]=8; h[9]=6;
- return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',h),chunk('IDAT',deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);
+import sharp from 'sharp';
+import { mkdirSync } from 'node:fs';
+// Cropped version of the user-supplied YA BISO DAMAGE logo.
+const source = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCACAAIADASIAAhEBAxEB/8QAGgABAAMBAQEAAAAAAAAAAAAAAAEDBgQFAv/EADQQAAIBAgIHBgQGAwAAAAAAAAABAgMEETEFEUeEiE0QXKxExQiU3GhMkJRYRUjUmKB4SWR0f/EABkBAQEBAQEBAAAAAAAAAAAAAAIBAwAEBf/EABwRAQEBAQEBAQAAAAAAAAAAAAABEQIDITFBEv/aAAwDAQACEQMRAD8A1gB4ukb91ZOlReFNbG1839BvWOdlzpSlRbjT/Ml9nsX8nn1NKXM/hlGC/ajjBle7Rro79defId+uvPmc4O2i6O/XXnzHfrrz5nODtqbXR3658+Y77c+fM5yS7U2r++3PnzJ77c+dM5yTtqbXXDSVzDOSmvpJHfb6TpVWo1F2cvvkeKCzqxZ1Y1GIPFsL50ZKnVeNPg38v9HtJ4o0l1rLrg0rcujQ7OLwlU2ei4niHXpSp2l9NcIJRRyGHV2lgAApYAAoWAAOQJAKIACokEEnIHsaKuHUpOlJ+KGXoeOdOjqnZ3tP6S8LFzcq83KqvN8rc7KS683ytzspMr9evAAEGwPuNGc6U6sV4IfE8T4PSpw1NB1JP53j74D5mjjhdGaoKs14G9VPHiROjOnGEprBTWMTunD/AAdN/vx92Tdw1tE28/04L/Yv5HHmkkHfou0Veo6lRYwhkvqySbRzVNOxuKtLtI0/DmsXg36HOah5GXebF1Md1MAAEEllvsuaXOupUWW+8UuddSz66fU3e+VudlJdd75W52UmV+vbnoABw2B7VzSlHREacYttRjikeKaejONSjCcXsaTRr4/ehXBOlP8ABYw1XrJJ4YbcyezctCask01DHB/Z4nolN5NU7SrKWWqzTEZvE0lnS7G1pw44Yv1M9Qjr1qcXxkl7mnD40g8mZZ5s1LyZlnm/U7segEEmYBZb7xS511Kyy33mlzrqKfU/U3e91udlJdd73W52VGN+voZ6QADhsDssr+dr4GtanjlxXocZKzFLlCxp5TUabm8ksTwLy+ndtJrVgso/9PcrbrPkfQzKNfJQWUZalenJ5KSfuacyp7NhpCEqSp1pKM47E3kycX8R6LyZlnmzUYpxxW1NGXebF2NQADMEllvvNLnXUqLbfeaXOupZ9c+rve63Oykuut7q87KTG/X0JPQADksQSsyBxLAsaWtus+R9DMrI01Zrus9vyPoZpZG3kZQABm6xpbbdKXIuhm3m/U0ds13SlyLoZt5s17/AoADMbAst95pc66lZZb7zS511LPqLLxYXlVfuZSd2laWpda/Ca9zhM+plfR598xAJIC6wIJBQsWu6rOj2TqScMsCkAuhgAChYtjdV40eyjUkofQqALo2AAOCwLbWOtd0kv1oqO3RNLXu9fDZTWP8AIufqY9W9t1c0HFfEtsX9zwJRcZOMlg1saZpzivrBXHjp4Kp1H5ON9x6PF5P59V4gPupTnTk41IuLXBnweZ6fqASQcFgQSChYgAFGwABwWAB9U6c6slGnFyk+CFAsRFOUlFLFvYkjQWNsra3UX8b2yf3KrDR6t/zKmDqe0TuN+Oc+o//Z', 'base64');
+mkdirSync('public/icons', { recursive: true });
+for (const size of [180, 192, 512]) {
+  await sharp(source).resize(size, size).png().toFile('public/icons/icon-' + size + '.png');
 }
-mkdirSync('public/icons',{recursive:true});
-for(const n of [180,192,512]) writeFileSync('public/icons/icon-'+n+'.png',icon(n));
-writeFileSync('public/icons/maskable-512.png',icon(512,true));
+// Maskable icons keep the logo inside the central safe area.
+await sharp(source).resize(360, 360).extend({top:76,bottom:76,left:76,right:76,background:'#648638'}).png().toFile('public/icons/maskable-512.png');
