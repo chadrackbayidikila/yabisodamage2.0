@@ -14,7 +14,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.92 }}
-      transition={{ duration: 0.45, delay: index * 0.05, type: 'spring', stiffness: 90 }}
+      transition={{ duration: 0.45, delay: Math.min(index, 3) * 0.04, type: 'spring', stiffness: 90 }}
       className="group relative rounded-3xl overflow-hidden glass glow-card"
     >
       <motion.div
@@ -25,7 +25,9 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
         <img
           src={product.image}
           alt={product.name}
-          loading="lazy"
+          loading={index < 2 ? "eager" : "lazy"}
+          fetchPriority={index === 0 ? "high" : "auto"}
+          decoding="async"
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-900 via-transparent to-transparent" />

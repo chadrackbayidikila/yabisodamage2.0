@@ -1,0 +1,30 @@
+name: Repair PWA lockfile
+on:
+  push:
+    branches: [feature/pwa]
+    paths: [.github/workflows/repair-pwa-lock.yml, scripts/generate-icons.mjs, src/components/Menu.tsx, src/components/Navbar.tsx]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/pwa
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --package-lock-only
+      - run: npm ci
+      - name: Commit repaired lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Fix PWA dependency lockfile"
+            git push origin HEAD:feature/pwa
+          fi
+      - run: npm run build
