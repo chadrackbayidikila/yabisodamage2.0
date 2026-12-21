@@ -148,7 +148,8 @@ export default function Menu() {
         </motion.div>
       </div>
       {createPortal(
-        <AnimatePresence>
+        {createPortal(
+      <AnimatePresence>
         {barVisible && (
           <motion.nav
             aria-label="Catégories du menu"
@@ -258,9 +259,9 @@ export default function Menu() {
         {barVisible && (
           <motion.nav
             aria-label="Catégories du menu"
-            initial={{ y: '100%', opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: '100%', opacity: 0 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
             className="fixed inset-x-0 bottom-0 z-40 border-t border-white/15 bg-ink-950/95 backdrop-blur-xl"
             style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
@@ -276,7 +277,7 @@ export default function Menu() {
                     type="button"
                     aria-pressed={isActive}
                     aria-label={cat.label}
-                    onClick={() => setActive(cat.id)}
+                    onClick={() => selectCategory(cat.id)}
                     className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[11px] font-semibold transition-colors ${isActive ? 'bg-gradient-to-r from-brand-green to-brand-orange text-white' : 'text-white/65 hover:text-white'}`}
                   >
                     <Icon className="h-5 w-5" aria-hidden="true" />
@@ -287,7 +288,8 @@ export default function Menu() {
             </div>
           </motion.nav>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body
+      )}
     </section>
   );
 }
