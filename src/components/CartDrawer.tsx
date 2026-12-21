@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -44,6 +44,17 @@ export default function CartDrawer() {
   const [payment, setPayment] = useState('');
   const [geo, setGeo] = useState<GeoState>({ status: 'idle' });
   const [error, setError] = useState('');
+  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
+
+  useEffect(() => {
+    const updateConnection = () => setIsOnline(navigator.onLine);
+    window.addEventListener('online', updateConnection);
+    window.addEventListener('offline', updateConnection);
+    return () => {
+      window.removeEventListener('online', updateConnection);
+      window.removeEventListener('offline', updateConnection);
+    };
+  }, []);
 
   const detectPosition = () => {
     if (!('geolocation' in navigator)) {
@@ -71,6 +82,11 @@ export default function CartDrawer() {
   };
 
   const submit = () => {
+    if (!navigator.onLine) {
+      setIsOnline(false);
+      setError('Connexion Internet requise pour envoyer votre commande. Votre panier est conservé : reconnectez-vous puis réessayez.');
+      return;
+    }
     if (lines.length === 0) return;
     if (!name.trim() || !quartier || !payment) {
       setError('Merci de renseigner votre nom, votre quartier et le mode de paiement.');
@@ -395,14 +411,22 @@ export default function CartDrawer() {
                     </motion.p>
                   )}
 
+                  {!isOnline && (
+                    <p role="status" className="flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-3 text-xs text-amber-200">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      Connexion Internet requise pour passer commande. Vous pouvez continuer à consulter le menu et préparer votre panier hors connexion.
+                    </p>
+                  )}
+
                   <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.97 }}
+                    whileHover={isOnline ? { scale: 1.02 } : undefined}
+                    whileTap={isOnline ? { scale: 0.97 } : undefined}
                     onClick={submit}
-                    className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-brand-green via-emerald-600 to-brand-orange bg-[length:200%_auto] px-6 py-4 font-display text-sm font-bold text-white shadow-xl shadow-brand-green/30 transition-[background-position] duration-500 hover:bg-right"
+                    disabled={!isOnline}
+                    className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-brand-green via-emerald-600 to-brand-orange bg-[length:200%_auto] px-6 py-4 font-display text-sm font-bold text-white shadow-xl shadow-brand-green/30 transition-[background-position] duration-500 hover:bg-right disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Send className="w-5 h-5" />
-                    Envoyer ma commande sur WhatsApp
+                    {isOnline ? 'Envoyer ma commande sur WhatsApp' : 'Commande indisponible hors connexion'}
                   </motion.button>
 
                   <div className="flex items-center justify-between text-xs">
