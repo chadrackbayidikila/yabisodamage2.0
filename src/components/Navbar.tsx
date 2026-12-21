@@ -185,7 +185,7 @@ export default function Navbar() {
               </div>
 
               <p className="mt-4 text-sm leading-6 text-white/75">
-                Pour installer YA BISO DAMAGE sur votre iPhone :
+                Dans Safari sur votre iPhone, installez YA BISO DAMAGE en quelques étapes :
               </p>
               <ol className="mt-4 space-y-3 text-sm leading-6">
                 <li className="flex items-center gap-3">
