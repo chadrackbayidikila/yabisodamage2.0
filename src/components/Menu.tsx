@@ -148,8 +148,7 @@ export default function Menu() {
         </motion.div>
       </div>
       {createPortal(
-        {createPortal(
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {barVisible && (
           <motion.nav
             aria-label="Catégories du menu"
@@ -157,7 +156,7 @@ export default function Menu() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-white/15 bg-ink-950/95 backdrop-blur-xl"
+            className="fixed inset-x-0 bottom-0 z-[100] border-t border-white/15 bg-ink-950/95 backdrop-blur-xl"
             style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
           >
             <div className="mx-auto grid max-w-xl grid-cols-5 gap-1 px-2 py-2">
