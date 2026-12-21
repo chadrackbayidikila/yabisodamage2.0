@@ -2,7 +2,7 @@ name: Repair PWA lockfile
 on:
   push:
     branches: [feature/pwa]
-    paths: [.github/workflows/repair-pwa-lock.yml]
+    paths: [.github/workflows/repair-pwa-lock.yml, scripts/generate-icons.mjs]
   workflow_dispatch:
 permissions:
   contents: write
