@@ -29,10 +29,37 @@ const CACHE = ${JSON.stringify(version)};
 const IMAGE_CACHE = ${JSON.stringify(imageCache)};
 const URLS = ${JSON.stringify(urls)};
 
+// Rebuild responses without redirect metadata. Safari refuses to serve a
+// redirected Response from a service worker, even when its body is cached.
+async function makeSafeResponse(response) {
+  return new Response(await response.clone().arrayBuffer(), {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(URLS)).then(() => self.skipWaiting()),
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    for (const path of URLS) {
+      const request = new Request(new URL(path, self.location.origin), {
+        redirect: 'follow',
+        cache: 'reload',
+      });
+      const response = await fetch(request);
+      if (!response.ok) throw new Error('Unable to precache ' + path);
+      const safeResponse = await makeSafeResponse(response);
+      await cache.put(path, safeResponse.clone());
+
+      // Cache the canonical root too: many hosts redirect / to /index.html
+      // or the reverse. The offline fallback must never return a redirect.
+      if (path === 'index.html') {
+        await cache.put('/', safeResponse.clone());
+      }
+    }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
@@ -53,23 +80,24 @@ self.addEventListener('fetch', (event) => {
 
   if (request.method !== 'GET') return;
 
-  // The app shell and built assets are served from the local cache first.
-  if (url.origin === self.location.origin && URLS.includes(url.pathname)) {
+  if (url.origin === self.location.origin && URLS.includes(url.pathname.replace(/^\\//, ''))) {
     event.respondWith(
       caches.open(CACHE).then(async (cache) => {
         const cached = await cache.match(request);
         if (cached) return cached;
 
         const response = await fetch(request);
-        if (response.ok) await cache.put(request, response.clone());
+        if (response.ok) {
+          const safeResponse = await makeSafeResponse(response);
+          await cache.put(request, safeResponse.clone());
+          return safeResponse;
+        }
         return response;
       }),
     );
     return;
   }
 
-  // Product photos are hosted externally. Keep previously viewed photos
-  // available offline without caching API calls or other cross-origin data.
   if (request.destination === 'image' && /^https?:$/.test(url.protocol)) {
     event.respondWith(
       caches.open(IMAGE_CACHE).then(async (cache) => {
@@ -81,7 +109,7 @@ self.addEventListener('fetch', (event) => {
             }
             return response;
           })
-          .catch(() => cached);
+          .catch(() => cached || Response.error());
 
         return cached || refresh;
       }),
@@ -89,14 +117,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Always try the latest page first; use the cached app shell when offline.
   if (url.origin === self.location.origin && request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).catch(async () => {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        // Do not return a redirect response from a service worker on Safari.
+        if (response.redirected && response.url) {
+          return await fetch(new Request(response.url, { redirect: 'error' }));
+        }
+        return response;
+      } catch {
         const cache = await caches.open(CACHE);
-        return (await cache.match('/index.html')) || Response.error();
-      }),
-    );
+        return (await cache.match('/') || await cache.match('/index.html')) || Response.error();
+      }
+    })());
   }
 });
 `,
