@@ -18,13 +18,13 @@ jobs:
           node-version: 22
       - run: npm install --package-lock-only
       - run: npm ci
-      - run: npm run build
       - name: Commit repaired lockfile
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package-lock.json
           if ! git diff --cached --quiet; then
-            git commit -m "Fix PWA lockfile and validate build"
+            git commit -m "Fix PWA dependency lockfile"
             git push origin HEAD:feature/pwa
           fi
+      - run: npm run build
