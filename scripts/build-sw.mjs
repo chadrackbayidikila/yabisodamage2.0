@@ -29,8 +29,6 @@ const CACHE = ${JSON.stringify(version)};
 const IMAGE_CACHE = ${JSON.stringify(imageCache)};
 const URLS = ${JSON.stringify(urls)};
 
-// Rebuild responses without redirect metadata. Safari refuses to serve a
-// redirected Response from a service worker, even when its body is cached.
 async function makeSafeResponse(response) {
   return new Response(await response.clone().arrayBuffer(), {
     status: response.status,
@@ -51,9 +49,6 @@ self.addEventListener('install', (event) => {
       if (!response.ok) throw new Error('Unable to precache ' + path);
       const safeResponse = await makeSafeResponse(response);
       await cache.put(path, safeResponse.clone());
-
-      // Cache the canonical root too: many hosts redirect / to /index.html
-      // or the reverse. The offline fallback must never return a redirect.
       if (path === 'index.html') {
         await cache.put('/', safeResponse.clone());
       }
@@ -80,7 +75,13 @@ self.addEventListener('fetch', (event) => {
 
   if (request.method !== 'GET') return;
 
-  if (url.origin === self.location.origin && URLS.includes(url.pathname.replace(/^\\//, ''))) {
+  // URLS contains both "index.html" and "/assets/..." entries because it
+  // is derived from dist paths. Match both pathname representations.
+  const pathWithoutLeadingSlash = url.pathname.replace(/^\\//, '');
+  if (
+    url.origin === self.location.origin &&
+    (URLS.includes(url.pathname) || URLS.includes(pathWithoutLeadingSlash))
+  ) {
     event.respondWith(
       caches.open(CACHE).then(async (cache) => {
         const cached = await cache.match(request);
@@ -122,7 +123,6 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       try {
         const response = await fetch(request);
-        // Do not return a redirect response from a service worker on Safari.
         if (response.redirected && response.url) {
           return await fetch(new Request(response.url, { redirect: 'error' }));
         }
