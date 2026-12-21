@@ -81,42 +81,37 @@ const categoryIcons = {
 export default function Menu() {
   const [active, setActive] = useState<string>('all');
   const sectionRef = useRef<HTMLElement>(null);
-  const [barVisible, setBarVisible] = useState(false);
+  const [barVisible, setBarVisible] = useState(true);
 
   useEffect(() => {
-    let lastY = window.scrollY;
-    let directionAnchor = lastY;
-    let wasInMenu = false;
+    let lastY = Math.max(0, window.scrollY);
+    let anchor = lastY;
+    let direction = 0;
     const update = () => {
-      const y = window.scrollY;
-      const rect = sectionRef.current?.getBoundingClientRect();
-      const inMenu = !!rect && rect.top < window.innerHeight && rect.bottom > 0;
-      if (!inMenu) {
-        setBarVisible(false);
-        directionAnchor = y;
-      } else if (!wasInMenu) {
-        setBarVisible(true);
-        directionAnchor = y;
-      } else if (y > lastY && y - directionAnchor > 12) {
-        setBarVisible(false);
-        directionAnchor = y;
-      } else if (y < lastY && directionAnchor - y > 12) {
-        setBarVisible(true);
-        directionAnchor = y;
-      } else if ((y > lastY && lastY < directionAnchor) || (y < lastY && lastY > directionAnchor)) {
-        directionAnchor = lastY;
+      const y = Math.max(0, window.scrollY);
+      const delta = y - lastY;
+      if (delta !== 0) {
+        const nextDirection = delta > 0 ? 1 : -1;
+        if (nextDirection !== direction) {
+          anchor = lastY;
+          direction = nextDirection;
+        }
+        if (Math.abs(y - anchor) >= 10) setBarVisible(direction < 0);
       }
-      wasInMenu = inMenu;
+      if (y <= 0) setBarVisible(true);
       lastY = y;
     };
-    update();
     window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
+    return () => window.removeEventListener('scroll', update);
   }, []);
+
+  const selectCategory = (id: string) => {
+    setActive(id);
+    const rect = sectionRef.current?.getBoundingClientRect();
+    if (rect && (rect.top > 0 || rect.bottom < 100)) {
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   const filtered = active === 'all' ? PRODUCTS : PRODUCTS.filter((p) => p.category === active);
 
