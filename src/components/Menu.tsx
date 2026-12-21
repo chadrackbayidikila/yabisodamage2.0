@@ -116,13 +116,21 @@ export default function Menu() {
     };
   }, []);
 
+  const productsRef = useRef<HTMLDivElement>(null);
+  const [scrollRequest, setScrollRequest] = useState(0);
+
   const selectCategory = (id: string) => {
     setActive(id);
-    const rect = sectionRef.current?.getBoundingClientRect();
-    if (rect && (rect.top > 0 || rect.bottom < 100)) {
-      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    setScrollRequest((n) => n + 1);
   };
+
+  useEffect(() => {
+    if (scrollRequest === 0) return;
+    const frame = window.requestAnimationFrame(() => {
+      productsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [active, scrollRequest]);
 
   const filtered = active === 'all' ? PRODUCTS : PRODUCTS.filter((p) => p.category === active);
 
@@ -150,7 +158,7 @@ export default function Menu() {
           </p>
         </motion.div>
 
-        <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <motion.div ref={productsRef} layout className="scroll-mt-24 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           <AnimatePresence mode="popLayout">
             {filtered.map((product, i) => (
               <ProductCard key={product.id} product={product} index={i} />
