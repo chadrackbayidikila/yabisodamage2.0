@@ -2,9 +2,28 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import './welcome.css';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
-);
+function Welcome() {
+  return (
+    <main className="welcome-screen" aria-label="Bienvenue chez vous">
+      <div className="welcome-content">
+        <div className="welcome-logo" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="currentColor">
+            <path d="M5 4h4v13h3V4h4v13h3V4h4v14c0 5-3 8-7 9v17h-5V27c-4-1-6-4-6-9V4zm36 0v40h-5V29h-5V14c0-6 4-10 10-10z"/>
+          </svg>
+        </div>
+        <div className="welcome-title">BIENVENUE CHEZ VOUS</div>
+        <div className="welcome-dots" role="status" aria-label="Chargement du site">
+          <span/><span/><span/>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+const root = createRoot(document.getElementById('root')!);
+root.render(<Welcome />);
+window.setTimeout(() => {
+  root.render(<StrictMode><App /></StrictMode>);
+}, 5000);
