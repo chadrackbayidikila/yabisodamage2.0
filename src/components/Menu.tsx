@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Flame } from 'lucide-react';
+import { Plus, Flame, LayoutGrid, Pizza, Milk, UtensilsCrossed, CupSoda } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { PRODUCTS, CATEGORIES, formatFCFA, type Product } from '@/data/products';
 
@@ -69,12 +69,52 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
   );
 }
 
+const categoryIcons = {
+  all: LayoutGrid,
+  pizzas: Pizza,
+  yaourts: Milk,
+  plats: UtensilsCrossed,
+  boissons: CupSoda,
+};
+
 export default function Menu() {
   const [active, setActive] = useState<string>('all');
+  const sectionRef = useRef<HTMLElement>(null);
+  const [barVisible, setBarVisible] = useState(false);
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let directionAnchor = lastY;
+    const update = () => {
+      const y = window.scrollY;
+      const rect = sectionRef.current?.getBoundingClientRect();
+      const inMenu = !!rect && rect.top < window.innerHeight && rect.bottom > 0;
+      if (!inMenu) {
+        setBarVisible(false);
+        directionAnchor = y;
+      } else if (y > lastY && y - directionAnchor > 12) {
+        setBarVisible(false);
+        directionAnchor = y;
+      } else if (y < lastY && directionAnchor - y > 12) {
+        setBarVisible(true);
+        directionAnchor = y;
+      } else if ((y > lastY && lastY < directionAnchor) || (y < lastY && lastY > directionAnchor)) {
+        directionAnchor = lastY;
+      }
+      lastY = y;
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
   const filtered = active === 'all' ? PRODUCTS : PRODUCTS.filter((p) => p.category === active);
 
   return (
-    <section id="menu" className="relative py-24 sm:py-32 scroll-mt-20">
+    <section ref={sectionRef} id="menu" className="relative pt-24 pb-28 sm:pt-32 sm:pb-32 scroll-mt-20">
       <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[50rem] h-[24rem] bg-brand-green/10 blur-[140px] rounded-full" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
@@ -97,35 +137,6 @@ export default function Menu() {
           </p>
         </motion.div>
 
-        <div className="mb-12 flex flex-wrap justify-center gap-2.5 sm:gap-3">
-          {CATEGORIES.map((cat) => {
-            const isActive = active === cat.id;
-            return (
-              <motion.button
-                key={cat.id}
-                whileTap={{ scale: 0.94 }}
-                whileHover={{ scale: 1.04 }}
-                onClick={() => setActive(cat.id)}
-                className={`relative rounded-full px-5 sm:px-6 py-2.5 text-sm font-semibold transition-colors duration-300 ${
-                  isActive ? 'text-white z-10' : 'text-white/60 hover:text-white'
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="category-pill"
-                    transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                    className="absolute inset-0 rounded-full bg-gradient-to-r from-brand-green to-brand-orange shadow-lg shadow-brand-green/30"
-                  />
-                )}
-                {!isActive && (
-                  <span className="absolute inset-0 rounded-full glass" />
-                )}
-                <span className="relative">{cat.label}</span>
-              </motion.button>
-            );
-          })}
-        </div>
-
         <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           <AnimatePresence mode="popLayout">
             {filtered.map((product, i) => (
@@ -134,6 +145,40 @@ export default function Menu() {
           </AnimatePresence>
         </motion.div>
       </div>
+      <AnimatePresence>
+        {barVisible && (
+          <motion.nav
+            aria-label="Catégories du menu"
+            initial={{ y: '100%', opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: '100%', opacity: 0 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-white/15 bg-ink-950/95 backdrop-blur-xl"
+            style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+          >
+            <div className="mx-auto grid max-w-xl grid-cols-5 gap-1 px-2 py-2">
+              {CATEGORIES.map((cat) => {
+                const Icon = categoryIcons[cat.id];
+                const isActive = active === cat.id;
+                const label = cat.id === 'yaourts' ? 'Yaourts' : cat.id === 'plats' ? 'Plats' : cat.label;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    aria-label={cat.label}
+                    onClick={() => setActive(cat.id)}
+                    className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[11px] font-semibold transition-colors ${isActive ? 'bg-gradient-to-r from-brand-green to-brand-orange text-white' : 'text-white/65 hover:text-white'}`}
+                  >
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
