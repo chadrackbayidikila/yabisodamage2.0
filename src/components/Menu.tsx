@@ -85,12 +85,16 @@ export default function Menu() {
   useEffect(() => {
     let lastY = window.scrollY;
     let directionAnchor = lastY;
+    let wasInMenu = false;
     const update = () => {
       const y = window.scrollY;
       const rect = sectionRef.current?.getBoundingClientRect();
       const inMenu = !!rect && rect.top < window.innerHeight && rect.bottom > 0;
       if (!inMenu) {
         setBarVisible(false);
+        directionAnchor = y;
+      } else if (!wasInMenu) {
+        setBarVisible(true);
         directionAnchor = y;
       } else if (y > lastY && y - directionAnchor > 12) {
         setBarVisible(false);
@@ -101,8 +105,10 @@ export default function Menu() {
       } else if ((y > lastY && lastY < directionAnchor) || (y < lastY && lastY > directionAnchor)) {
         directionAnchor = lastY;
       }
+      wasInMenu = inMenu;
       lastY = y;
     };
+    update();
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     return () => {
