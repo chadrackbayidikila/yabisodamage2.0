@@ -1,10 +1,15 @@
 import sharp from 'sharp';
 import { mkdirSync } from 'node:fs';
-// Cropped version of the user-supplied YA BISO DAMAGE logo.
-const source = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCACAAIADASIAAhEBAxEB/8QAGgABAAMBAQEAAAAAAAAAAAAAAAEDBgQFAv/EADQQAAIBAgIHBgQGAwAAAAAAAAABAgMEETEFEUeEiE0QXKxExQiU3GhMkJRYRUjUmKB4SWR0f/EABkBAQEBAQEBAAAAAAAAAAAAAAIBAwAEBf/EABwRAQEBAQEBAQAAAAAAAAAAAAABEQIDITFBEv/aAAwDAQACEQMRAD8A1gB4ukb91ZOlReFNbG1839BvWOdlzpSlRbjT/Ml9nsX8nn1NKXM/hlGC/ajjBle7Rro79defId+uvPmc4O2i6O/XXnzHfrrz5nODtqbXR3658+Y77c+fM5yS7U2r++3PnzJ77c+dM5yTtqbXXDSVzDOSmvpJHfb6TpVWo1F2cvvkeKCzqxZ1Y1GIPFsL50ZKnVeNPg38v9HtJ4o0l1rLrg0rcujQ7OLwlU2ei4niHXpSp2l9NcIJRRyGHV2lgAApYAAoWAAOQJAKIACokEEnIHsaKuHUpOlJ+KGXoeOdOjqnZ3tP6S8LFzcq83KqvN8rc7KS683ytzspMr9evAAEGwPuNGc6U6sV4IfE8T4PSpw1NB1JP53j74D5mjjhdGaoKs14G9VPHiROjOnGEprBTWMTunD/AAdN/vx92Tdw1tE28/04L/Yv5HHmkkHfou0Veo6lRYwhkvqySbRzVNOxuKtLtI0/DmsXg36HOah5GXebF1Md1MAAEEllvsuaXOupUWW+8UuddSz66fU3e+VudlJdd75W52UmV+vbnoABw2B7VzSlHREacYttRjikeKaejONSjCcXsaTRr4/ehXBOlP8ABYw1XrJJ4YbcyezctCask01DHB/Z4nolN5NU7SrKWWqzTEZvE0lnS7G1pw44Yv1M9Qjr1qcXxkl7mnD40g8mZZ5s1LyZlnm/U7segEEmYBZb7xS511Kyy33mlzrqKfU/U3e91udlJdd73W52VGN+voZ6QADhsDssr+dr4GtanjlxXocZKzFLlCxp5TUabm8ksTwLy+ndtJrVgso/9PcrbrPkfQzKNfJQWUZalenJ5KSfuacyp7NhpCEqSp1pKM47E3kycX8R6LyZlnmzUYpxxW1NGXebF2NQADMEllvvNLnXUqLbfeaXOupZ9c+rve63Oykuut7q87KTG/X0JPQADksQSsyBxLAsaWtus+R9DMrI01Zrus9vyPoZpZG3kZQABm6xpbbdKXIuhm3m/U0ds13SlyLoZt5s17/AoADMbAst95pc66lZZb7zS511LPqLLxYXlVfuZSd2laWpda/Ca9zhM+plfR598xAJIC6wIJBQsWu6rOj2TqScMsCkAuhgAChYtjdV40eyjUkofQqALo2AAOCwLbWOtd0kv1oqO3RNLXu9fDZTWP8AIufqY9W9t1c0HFfEtsX9zwJRcZOMlg1saZpzivrBXHjp4Kp1H5ON9x6PF5P59V4gPupTnTk41IuLXBnweZ6fqASQcFgQSChYgAFGwABwWAB9U6c6slGnFyk+CFAsRFOUlFLFvYkjQWNsra3UX8b2yf3KrDR6t/zKmDqe0TuN+Oc+o//Z', 'base64');
+
+// Simple fork and knife app icon, centered in the maskable safe area.
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#648638"/>
+<g fill="#fff">
+<path d="M151 120h14v77h15v-77h14v77h15v-77h14v91c0 23-13 39-29 44v133a14 14 0 0 1-28 0V255c-17-5-29-21-29-44v-91z"/>
+<path d="M337 120c-39 18-58 67-58 125v32h27v111a14 14 0 0 0 28 0V120z"/>
+</g></svg>`;
 mkdirSync('public/icons', { recursive: true });
 for (const size of [180, 192, 512]) {
-  await sharp(source).resize(size, size).png().toFile('public/icons/icon-' + size + '.png');
+  await sharp(Buffer.from(svg)).resize(size, size).png().toFile('public/icons/icon-' + size + '.png');
 }
-// Maskable icons keep the logo inside the central safe area.
-await sharp(source).resize(360, 360).extend({top:76,bottom:76,left:76,right:76,background:'#648638'}).png().toFile('public/icons/maskable-512.png');
+await sharp(Buffer.from(svg)).resize(512, 512).png().toFile('public/icons/maskable-512.png');
