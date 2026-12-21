@@ -155,6 +155,110 @@ export default function Menu() {
         {barVisible && (
           <motion.nav
             aria-label="Catégories du menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-white/15 bg-ink-950/95 backdrop-blur-xl"
+            style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+          >
+            <div className="mx-auto grid max-w-xl grid-cols-5 gap-1 px-2 py-2">
+              {CATEGORIES.map((cat) => {
+                const Icon = categoryIcons[cat.id];
+                const isActive = active === cat.id;
+                const label = cat.id === 'yaourts' ? 'Yaourts' : cat.id === 'plats' ? 'Plats' : cat.label;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    aria-label={cat.label}
+                    onClick={() => selectCategory(cat.id)}
+                    className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[11px] font-semibold transition-colors ${isActive ? 'bg-gradient-to-r from-brand-green to-brand-orange text-white' : 'text-white/65 hover:text-white'}`}
+                  >
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}  const [barVisible, setBarVisible] = useState(true);
+
+  useEffect(() => {
+    let lastY = Math.max(0, window.scrollY);
+    let anchor = lastY;
+    let direction = 0;
+    const update = () => {
+      const y = Math.max(0, window.scrollY);
+      const delta = y - lastY;
+      if (delta !== 0) {
+        const nextDirection = delta > 0 ? 1 : -1;
+        if (nextDirection !== direction) {
+          anchor = lastY;
+          direction = nextDirection;
+        }
+        if (Math.abs(y - anchor) >= 10) {
+          setBarVisible(direction < 0);
+        }
+      }
+      if (y <= 0) setBarVisible(true);
+      lastY = y;
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+
+  const selectCategory = (id: string) => {
+    setActive(id);
+    const rect = sectionRef.current?.getBoundingClientRect();
+    if (rect && (rect.top > 0 || rect.bottom < 100)) {
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const filtered = active === 'all' ? PRODUCTS : PRODUCTS.filter((p) => p.category === active);
+
+  return (
+    <section ref={sectionRef} id="menu" className="relative pt-24 pb-28 sm:pt-32 sm:pb-32 scroll-mt-20">
+      <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[50rem] h-[24rem] bg-brand-green/10 blur-[140px] rounded-full" />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.7 }}
+          className="text-center mb-12"
+        >
+          <span className="inline-block rounded-full glass px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-brand-gold mb-5">
+            Notre carte
+          </span>
+          <h2 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight">
+            Un menu qui donne <span className="text-gradient-brand animate-gradient-x">envie</span>
+          </h2>
+          <p className="mt-4 text-white/55 max-w-xl mx-auto">
+            Pizzas généreuses, yaourts artisanaux, plats braisés et boissons glacées : tout est
+            préparé avec passion. La livraison est gratuite avec les plats et calculée selon le quartier pour le reste.
+          </p>
+        </motion.div>
+
+        <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <AnimatePresence mode="popLayout">
+            {filtered.map((product, i) => (
+              <ProductCard key={product.id} product={product} index={i} />
+            ))}
+          </AnimatePresence>
+        </motion.div>
+      </div>
+      <AnimatePresence>
+        {barVisible && (
+          <motion.nav
+            aria-label="Catégories du menu"
             initial={{ y: '100%', opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: '100%', opacity: 0 }}
