@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Flame, LayoutGrid, Pizza, Milk, UtensilsCrossed, CupSoda } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
@@ -151,7 +152,8 @@ export default function Menu() {
           </AnimatePresence>
         </motion.div>
       </div>
-      <AnimatePresence>
+      {createPortal(
+        <AnimatePresence>
         {barVisible && (
           <motion.nav
             aria-label="Catégories du menu"
@@ -184,7 +186,9 @@ export default function Menu() {
             </div>
           </motion.nav>
         )}
-      </AnimatePresence>
+        </AnimatePresence>,
+        document.body
+      )}
     </section>
   );
 }  const [barVisible, setBarVisible] = useState(true);
