@@ -87,8 +87,11 @@ export default function Menu() {
     let lastY = Math.max(0, window.scrollY);
     let anchor = lastY;
     let direction = 0;
+    let userInteracted = false;
+    const enable = () => { userInteracted = true; };
     const update = () => {
       const y = Math.max(0, window.scrollY);
+      if (!userInteracted) { lastY = y; anchor = y; return; }
       const delta = y - lastY;
       if (delta !== 0) {
         const nextDirection = delta > 0 ? 1 : -1;
@@ -101,8 +104,16 @@ export default function Menu() {
       if (y <= 0) setBarVisible(true);
       lastY = y;
     };
+    window.addEventListener('touchstart', enable, { passive: true });
+    window.addEventListener('wheel', enable, { passive: true });
+    window.addEventListener('keydown', enable);
     window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
+    return () => {
+      window.removeEventListener('touchstart', enable);
+      window.removeEventListener('wheel', enable);
+      window.removeEventListener('keydown', enable);
+      window.removeEventListener('scroll', update);
+    };
   }, []);
 
   const selectCategory = (id: string) => {
@@ -152,12 +163,12 @@ export default function Menu() {
         {barVisible && (
           <motion.nav
             aria-label="Catégories du menu"
-            initial={{ opacity: 0 }}
+            initial={false}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
-            className="fixed inset-x-0 bottom-0 z-[100] border-t border-white/15 bg-ink-950/95 backdrop-blur-xl"
-            style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+            className="fixed inset-x-0 bottom-0 z-[9999] border-t border-white/15 bg-ink-950/95 backdrop-blur-xl"
+            style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 9999, backgroundColor: '#0b1711', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
           >
             <div className="mx-auto grid max-w-xl grid-cols-5 gap-1 px-2 py-2">
               {CATEGORIES.map((cat) => {
@@ -254,7 +265,7 @@ export default function Menu() {
           </AnimatePresence>
         </motion.div>
       </div>
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {barVisible && (
           <motion.nav
             aria-label="Catégories du menu"
