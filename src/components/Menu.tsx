@@ -11,8 +11,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
 
   return (
     <motion.article
-      layout
-      initial={{ opacity: 0, y: 40 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.92 }}
       transition={{ duration: 0.45, delay: index * 0.05, type: 'spring', stiffness: 90 }}
@@ -116,13 +115,25 @@ export default function Menu() {
     };
   }, []);
 
+  const productsRef = useRef<HTMLDivElement>(null);
+  const [scrollRequest, setScrollRequest] = useState(0);
+
   const selectCategory = (id: string) => {
     setActive(id);
-    const rect = sectionRef.current?.getBoundingClientRect();
-    if (rect && (rect.top > 0 || rect.bottom < 100)) {
-      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    setScrollRequest((n) => n + 1);
   };
+
+  useEffect(() => {
+    if (scrollRequest === 0) return;
+    const frame = window.requestAnimationFrame(() => {
+      const target = productsRef.current;
+      if (target) {
+        const top = Math.max(0, window.scrollY + target.getBoundingClientRect().top - 96);
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [active, scrollRequest]);
 
   const filtered = active === 'all' ? PRODUCTS : PRODUCTS.filter((p) => p.category === active);
 
@@ -150,7 +161,7 @@ export default function Menu() {
           </p>
         </motion.div>
 
-        <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <motion.div key={active} ref={productsRef} className="scroll-mt-24 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           <AnimatePresence mode="popLayout">
             {filtered.map((product, i) => (
               <ProductCard key={product.id} product={product} index={i} />
