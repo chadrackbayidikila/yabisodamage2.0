@@ -104,8 +104,9 @@ self.addEventListener('fetch', (event) => {
         const cached = await cache.match(request);
         const refresh = fetch(request)
           .then(async (response) => {
-            if (response.ok || response.type === 'opaque') {
-              await cache.put(request, response.clone());
+            if (response.ok && !response.redirected && response.type !== 'opaque') {
+              const safeResponse = await makeSafeResponse(response);
+              await cache.put(request, safeResponse.clone());
             }
             return response;
           })
