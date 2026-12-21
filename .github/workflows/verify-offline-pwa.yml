@@ -1,0 +1,33 @@
+name: Verify offline PWA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/build-sw.mjs"
+      - "src/components/CartDrawer.tsx"
+      - "src/pwa.ts"
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+  push:
+    branches: [feature/offline-pwa]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      - name: Confirm generated service worker
+        run: test -s dist/sw.js
