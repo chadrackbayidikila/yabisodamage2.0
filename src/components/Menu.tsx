@@ -11,8 +11,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
 
   return (
     <motion.article
-      layout
-      initial={{ opacity: 0, y: 40 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.92 }}
       transition={{ duration: 0.45, delay: index * 0.05, type: 'spring', stiffness: 90 }}
@@ -127,7 +126,11 @@ export default function Menu() {
   useEffect(() => {
     if (scrollRequest === 0) return;
     const frame = window.requestAnimationFrame(() => {
-      productsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const target = productsRef.current;
+      if (target) {
+        const top = Math.max(0, window.scrollY + target.getBoundingClientRect().top - 96);
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
     });
     return () => window.cancelAnimationFrame(frame);
   }, [active, scrollRequest]);
@@ -158,7 +161,7 @@ export default function Menu() {
           </p>
         </motion.div>
 
-        <motion.div ref={productsRef} layout className="scroll-mt-24 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <motion.div key={active} ref={productsRef} className="scroll-mt-24 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           <AnimatePresence mode="popLayout">
             {filtered.map((product, i) => (
               <ProductCard key={product.id} product={product} index={i} />
