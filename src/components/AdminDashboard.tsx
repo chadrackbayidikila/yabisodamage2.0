@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { ArrowLeft, BarChart3, ClipboardList, LockKeyhole, Package, Search } from 'lucide-react';
+import { ArrowLeft, BarChart3, ClipboardList, LockKeyhole, Search } from 'lucide-react';
+
+type OrderStatus = Exclude<Status, 'all'>;
 
 type Section = 'overview' | 'orders';
 type Status = 'all' | 'new' | 'confirmed' | 'preparing' | 'delivered' | 'cancelled';
@@ -13,10 +15,22 @@ const statuses: { id: Status; label: string }[] = [
   { id: 'cancelled', label: 'Annulées' },
 ];
 
+type DemoOrder = { id: string; customer: string; items: string; total: number; status: OrderStatus };
+
+const initialOrders: DemoOrder[] = [
+  { id: 'DEMO-001', customer: 'Client fictif A', items: 'Spaghettis viande × 1', total: 2599, status: 'new' },
+  { id: 'DEMO-002', customer: 'Client fictif B', items: 'Riz viande × 2', total: 5198, status: 'confirmed' },
+  { id: 'DEMO-003', customer: 'Client fictif C', items: 'Couscous viande × 1', total: 3099, status: 'preparing' },
+];
+
 export default function AdminDashboard() {
   const [section, setSection] = useState<Section>('overview');
   const [status, setStatus] = useState<Status>('all');
   const [search, setSearch] = useState('');
+  const [orders, setOrders] = useState<DemoOrder[]>(initialOrders);
+  const [selected, setSelected] = useState<string | null>(null);
+  const filtered = orders.filter((o) => (status === 'all' || o.status === status) && `${o.id} ${o.customer} ${o.items}`.toLowerCase().includes(search.trim().toLowerCase()));
+  const current = orders.find((o) => o.id === selected);
 
   return (
     <main className="min-h-screen bg-ink-950 text-white px-4 py-8 sm:px-8">
@@ -81,11 +95,38 @@ export default function AdminDashboard() {
                 {statuses.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
               </select>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-ink-900 p-8 text-center">
-              <Package className="mx-auto text-brand-gold" size={32} />
-              <p className="mt-3 font-bold">Aucune source de commandes connectée</p>
-              <p className="mt-2 text-sm text-white/60">Les commandes et leurs statuts apparaîtront après la connexion au serveur.</p>
-            </div>
+            <p className="text-sm text-brand-gold">Simulation : données fictives, modifications temporaires et non enregistrées sur un serveur.</p>
+            <p className="text-sm text-white/65">{filtered.length} commande(s) affichée(s)</p>
+            {filtered.length === 0 ? (
+              <p className="rounded-2xl bg-ink-900 p-6">Aucune commande ne correspond aux filtres.</p>
+            ) : (
+              <div className="space-y-3">
+                {filtered.map((o) => (
+                  <button key={o.id} type="button" onClick={() => setSelected(o.id)} aria-pressed={selected === o.id}
+                    className="block w-full rounded-2xl border border-white/15 bg-ink-900 p-4 text-left">
+                    <span className="block font-bold">{o.id} · {o.customer}</span>
+                    <span className="block text-sm text-white/70">{o.items}</span>
+                    <span className="block text-sm">{o.total.toLocaleString('fr-FR')} FCFA · {statuses.find((s) => s.id === o.status)?.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {current && (
+              <div className="space-y-3 rounded-2xl border border-brand-gold/30 bg-ink-900 p-4">
+                <h3 className="font-bold">Détail : {current.id}</h3>
+                <p>{current.customer} — {current.items}</p>
+                <p>{current.total.toLocaleString('fr-FR')} FCFA</p>
+                <label className="block text-sm">Statut de la simulation
+                  <select value={current.status} onChange={(e) => setOrders((prev) => prev.map((o) => o.id === current.id ? { ...o, status: e.target.value as OrderStatus } : o))}
+                    className="mt-2 block w-full rounded-xl border border-white/15 bg-ink-950 px-3 py-3 text-white">
+                    {statuses.filter((s) => s.id !== 'all').map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+                  </select>
+                </label>
+                <button type="button" onClick={() => setSelected(null)} className="rounded-xl border border-white/15 px-4 py-2">Fermer le détail</button>
+              </div>
+            )}
+            <button type="button" onClick={() => { setOrders(initialOrders); setSelected(null); setStatus('all'); setSearch(''); }}
+              className="rounded-xl border border-white/15 px-4 py-3">Réinitialiser la simulation</button>
           </section>
         )}
       </div>
