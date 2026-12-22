@@ -1,3 +1,4 @@
+import AdminDashboard from './components/AdminDashboard';
 import './pwa';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -24,7 +25,11 @@ function Welcome() {
 }
 
 const root = createRoot(document.getElementById('root')!);
+if (window.location.pathname === '/admin' || window.location.pathname === '/admin/') {
+  root.render(<AdminDashboard />);
+} else {
 root.render(<Welcome />);
 window.setTimeout(() => {
   root.render(<StrictMode><App /></StrictMode>);
 }, 5000);
+}
