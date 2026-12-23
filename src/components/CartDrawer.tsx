@@ -418,6 +418,23 @@ export default function CartDrawer() {
                     </p>
                   )}
 
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="rounded-xl border border-brand-green/50 bg-brand-green/10 px-3 py-3">
+                      <div className="flex items-center gap-2 text-sm font-bold text-white">
+                        <Send className="h-4 w-4 text-brand-green" />
+                        WhatsApp
+                      </div>
+                      <p className="mt-1 text-xs text-white/60">Disponible maintenant</p>
+                    </div>
+                    <div aria-disabled="true" className="rounded-xl border border-white/10 bg-white/5 px-3 py-3 opacity-70">
+                      <div className="flex items-center gap-2 text-sm font-bold text-white/80">
+                        <Banknote className="h-4 w-4 text-brand-gold" />
+                        Payer sur le site
+                      </div>
+                      <p className="mt-1 text-xs text-white/50">Checkout SasPay bientôt disponible</p>
+                    </div>
+                  </div>
+
                   <motion.button
                     whileHover={isOnline ? { scale: 1.02 } : undefined}
                     whileTap={isOnline ? { scale: 0.97 } : undefined}
@@ -426,7 +443,7 @@ export default function CartDrawer() {
                     className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-brand-green via-emerald-600 to-brand-orange bg-[length:200%_auto] px-6 py-4 font-display text-sm font-bold text-white shadow-xl shadow-brand-green/30 transition-[background-position] duration-500 hover:bg-right disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Send className="w-5 h-5" />
-                    {isOnline ? 'Envoyer ma commande sur WhatsApp' : 'Commande indisponible hors connexion'}
+                    {isOnline ? 'Continuer sur WhatsApp' : 'Commande indisponible hors connexion'}
                   </motion.button>
 
                   <div className="flex items-center justify-between text-xs">
