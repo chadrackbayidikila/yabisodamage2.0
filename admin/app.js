@@ -80,7 +80,7 @@ function products(items){
   list.replaceChildren();
   if(!rows.length){add(list,'p',items.length?'Aucun produit ne correspond à la recherche.':'Aucun produit enregistré dans la base de données.','empty');return}
   for(const p of rows){
-   const a=add(list,'article','undefined','record');add(a,'h3',p.name);add(a,'p',String(p.category||'Sans catégorie')+' · '+money(p.price_xaf));
+   const a=add(list,'article',undefined,'record');add(a,'h3',p.name);add(a,'p',String(p.category||'Sans catégorie')+' · '+money(p.price_xaf));
    add(a,'span',p.available?'Disponible':'Indisponible',p.available?'status status-ok':'status status-off');
    const actions=add(a,'div',undefined,'actions');
    btn(actions,'Modifier',()=>{main.querySelector('form')?.remove();editProduct(p)});
