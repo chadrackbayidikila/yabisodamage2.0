@@ -28,7 +28,9 @@ function Metric({ title, value, hint, icon: Icon }: { title: string; value: numb
 export default function Admin() {
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [oauthLoading, setOauthLoading] = useState(false);
+  const [authLoading, setAuthLoading] = useState(false);
+  const [email, setEmail] = useState(OWNER_EMAIL);
+  const [password, setPassword] = useState('');
   const [rows, setRows] = useState<StatRow[] | null>(null);
   const [period, setPeriod] = useState<Period>('jour');
   const [loading, setLoading] = useState(false);
@@ -77,21 +79,27 @@ export default function Admin() {
     }
   }, [sessionEmail, owner]);
 
-  const signInWithGoogle = async () => {
-    if (!supabase || oauthLoading) return;
-    setOauthLoading(true);
+  const signIn = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!supabase || authLoading) return;
+    setAuthLoading(true);
     setError('');
-    const { error: oauthError } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: 'https://yabisodamage.pages.dev/#admin',
-        queryParams: { prompt: 'select_account' },
-      },
-    });
-    if (oauthError) {
-      setError("La connexion Google n'a pas pu démarrer. Vérifie que Google est activé dans Supabase Auth.");
-      setOauthLoading(false);
+    const normalizedEmail = email.trim().toLowerCase();
+    if (normalizedEmail !== OWNER_EMAIL) {
+      setError("Accès refusé : cette adresse e-mail n'est pas autorisée.");
+      setPassword('');
+      setAuthLoading(false);
+      return;
     }
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: normalizedEmail,
+      password,
+    });
+    setPassword('');
+    if (signInError) {
+      setError("Connexion refusée. Vérifie ton adresse e-mail et ton mot de passe administrateur.");
+    }
+    setAuthLoading(false);
   };
 
   const values = useMemo(() => {
@@ -121,14 +129,20 @@ export default function Admin() {
         !owner ? <section className="glass max-w-md rounded-2xl p-5 sm:p-7">
           <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-400/10 text-emerald-300"><ShieldCheck className="h-6 w-6" /></div>
           <h2 className="font-display text-xl font-bold">Connexion administrateur</h2>
-          <p className="mt-2 text-sm leading-6 text-white/50">Connecte-toi avec Google. Seule l'adresse propriétaire autorisée peut ouvrir cet espace.</p>
-          <div className="mt-5 space-y-3">
-            <button type="button" onClick={() => void signInWithGoogle()} className={button + ' w-full'} disabled={!supabase || oauthLoading}>
+          <p className="mt-2 text-sm leading-6 text-white/50">Connecte-toi avec ton adresse e-mail et ton mot de passe administrateur.</p>
+          <form onSubmit={signIn} className="mt-5 space-y-3">
+            <label className="block space-y-1.5 text-xs text-white/60">Adresse e-mail
+              <input className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none focus:border-emerald-400/60" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
+            </label>
+            <label className="block space-y-1.5 text-xs text-white/60">Mot de passe
+              <input className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none focus:border-emerald-400/60" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+            </label>
+            <button type="submit" className={button + ' w-full'} disabled={!supabase || authLoading}>
               <ShieldCheck className="h-5 w-5" />
-              {oauthLoading ? 'Redirection vers Google…' : 'Continuer avec Google'}
+              {authLoading ? 'Connexion…' : 'Ouvrir mon espace'}
             </button>
-            <p className="text-center text-xs leading-5 text-white/40">Adresse autorisée : {OWNER_EMAIL}. Toute autre adresse sera automatiquement refusée.</p>
-          </div>
+            <p className="text-center text-xs leading-5 text-white/40">Seule l'adresse {OWNER_EMAIL} est autorisée. Toute autre adresse est refusée.</p>
+          </form>
         </section> :
         <>
           <section className="flex flex-wrap items-center justify-between gap-3">
