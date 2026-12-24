@@ -15,7 +15,7 @@ import {
   Smartphone,
   AlertCircle,
 } from 'lucide-react';
-import { track } from '@/lib/stats';
+import { supabase, track } from '@/lib/stats';
 import { useCart } from '@/context/CartContext';
 import {
   QUARTIERS,
@@ -124,7 +124,7 @@ export default function CartDrawer() {
 
     let orderId: string | null = null;
     try {
-      const { data, error: orderError } = await (await import('@/lib/stats')).supabase!
+      const { data, error: orderError } = await supabase!
         .from('order_requests')
         .insert({
           customer_name: name.trim(),
