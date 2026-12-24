@@ -4,8 +4,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Flame, LayoutGrid, Pizza, Milk, UtensilsCrossed, CupSoda, CakeSlice } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { PRODUCTS, CATEGORIES, formatFCFA, type Product } from '@/data/products';
+import { PRODUCT_IMAGE_SOURCES } from '@/data/product-images.generated';
 
-function getProductImageSources(source: string) {
+function getProductImageSources(product: Product) {
+  const localSource = PRODUCT_IMAGE_SOURCES[product.id];
+  if (localSource) return localSource;
+
+  const source = product.image;
   try {
     const original = new URL(source);
     const isUnsplash = original.hostname === 'images.unsplash.com';
@@ -51,7 +56,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
         className="relative h-52 sm:h-56 overflow-hidden"
       >
         <img
-          {...getProductImageSources(product.image)}
+          {...getProductImageSources(product)}
           alt={product.name}
           width={800}
           height={560}
@@ -63,6 +68,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
           onError={(event) => {
             const image = event.currentTarget;
             image.onerror = null;
+            image.removeAttribute('srcset');
             image.src = '/images/image-fallback.svg';
           }}
           className="w-full h-full object-cover"
