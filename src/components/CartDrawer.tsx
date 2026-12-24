@@ -112,7 +112,8 @@ export default function CartDrawer() {
       `🚚 ${delivery.label}`,
       `💰 *${delivery.isFree ? 'TOTAL' : 'MONTANT DES PRODUITS'} : ${formatFCFA(total)}*`,
       '',
-      `👤 Nom du client : ${name.trim()}`,\n      `📞 Téléphone : ${phone.trim()}`,
+      `👤 Nom du client : ${name.trim()}`,
+      `📞 Téléphone : ${phone.trim()}`,
       `📍 Quartier : ${quartier}`,
       geo.status === 'ok' ? `🗺️ Position GPS exacte : ${geo.link}` : '',
       `💳 Paiement : ${PAYMENT_METHODS.find((p) => p.id === payment)?.label}`,
@@ -146,9 +147,8 @@ export default function CartDrawer() {
       return;
     }
 
-    const orderMessage = message + (orderId ? `\\n\\n🔖 Référence commande : ${orderId.slice(0, 8).toUpperCase()}` : '');
     track('order');
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(orderMessage)}`, '_blank');
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
     setSubmitting(false);
   };
 
