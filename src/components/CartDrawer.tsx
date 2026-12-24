@@ -15,6 +15,7 @@ import {
   Smartphone,
   AlertCircle,
 } from 'lucide-react';
+import { track } from '@/lib/stats';
 import { useCart } from '@/context/CartContext';
 import {
   QUARTIERS,
@@ -117,6 +118,7 @@ export default function CartDrawer() {
       .filter(Boolean)
       .join('\n');
 
+    track('order');
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
   };
 
