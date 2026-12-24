@@ -214,7 +214,7 @@ export const PRODUCTS: Product[] = [
     name: 'Entremets chocolat',
     description: 'Entremets gourmand au chocolat',
     price: 500,
-    image: 'https://images.pexels.com/photos/291528/pexels-photo-291528.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    image: 'https://www.capitalwholesalers.com/cdn/shop/files/IMG-4987_1200x1200.jpg?v=1701993762',
     category: 'patisserie',
   },
   {
@@ -222,7 +222,7 @@ export const PRODUCTS: Product[] = [
     name: 'Entremets fraise',
     description: 'Entremets gourmand à la fraise',
     price: 500,
-    image: 'https://images.pexels.com/photos/291528/pexels-photo-291528.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    image: 'https://cdn.lyckasmedmat.se/35860-home_default/bavarois-mix-jordgubb-funcakes.jpg',
     category: 'patisserie',
   },
   {
@@ -230,7 +230,7 @@ export const PRODUCTS: Product[] = [
     name: 'Entremets banane',
     description: 'Entremets gourmand à la banane',
     price: 500,
-    image: 'https://images.pexels.com/photos/291528/pexels-photo-291528.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    image: 'https://static.wixstatic.com/media/446aef_c197532ed1404867847efb53fbfd2da8~mv2.jpg/v1/fill/w_980%2Ch_1307%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/446aef_c197532ed1404867847efb53fbfd2da8~mv2.jpg',
     category: 'patisserie',
   },
   {
@@ -238,7 +238,7 @@ export const PRODUCTS: Product[] = [
     name: 'Bûche',
     description: 'Dès 3 000 FCFA',
     price: 3000,
-    image: 'https://images.pexels.com/photos/291528/pexels-photo-291528.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    image: 'https://fr-chatelaine.mblycdn.com/uploads/frch/2024/12/Buche-noel-chocolat_800.jpg',
     category: 'patisserie',
   },
   {
@@ -254,7 +254,7 @@ export const PRODUCTS: Product[] = [
     name: 'Glace à tige',
     description: 'Dès 150 FCFA',
     price: 150,
-    image: 'https://images.pexels.com/photos/1352278/pexels-photo-1352278.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    image: 'https://pro-interactive.ru/netcat_files/multifile/160/62864/preview_fruktovy_led_1.jpg',
     category: 'patisserie',
   },
   {
@@ -262,7 +262,7 @@ export const PRODUCTS: Product[] = [
     name: 'Brioches',
     description: 'Dès 1 000 FCFA',
     price: 1000,
-    image: 'https://images.pexels.com/photos/1775043/pexels-photo-1775043.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    image: 'https://uploads.lebonbon.fr/source/2025/april/2076398/shutterstock-2478652623_2_1200.jpg',
     category: 'patisserie',
   },
   {
@@ -270,7 +270,7 @@ export const PRODUCTS: Product[] = [
     name: 'Petits pains et brioche tressée',
     description: 'Dès 1 000 FCFA',
     price: 1000,
-    image: 'https://images.pexels.com/photos/1775043/pexels-photo-1775043.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    image: 'https://cdn.mindmegette.hu/2025/08/JUv3DkHPmDb6cJl3l7R8AKBDDRXPZOjrwCUVqVyddn4/fill/0/0/no/1/aHR0cHM6Ly9jbXNjZG4uYXBwLmNvbnRlbnQucHJpdmF0ZS9jb250ZW50L2ZmZjc1NjY0MzkyMTQxMGViMmNmYzUwNjZhMWM5M2I1.webp',
     category: 'patisserie',
   },
   {
@@ -278,7 +278,7 @@ export const PRODUCTS: Product[] = [
     name: 'Madeleines',
     description: 'Dès 1 000 FCFA',
     price: 1000,
-    image: 'https://images.pexels.com/photos/1775043/pexels-photo-1775043.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    image: 'https://static.showit.co/400/luquD2gMQ2SIghSd2G2jbg/242160/french-madeleines-french-vanilla-photography.jpg',
     category: 'patisserie',
   },
   {
@@ -286,7 +286,7 @@ export const PRODUCTS: Product[] = [
     name: 'Brioches – lot de 50',
     description: 'Commande en gros uniquement',
     price: 2250,
-    image: 'https://images.pexels.com/photos/1775043/pexels-photo-1775043.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    image: 'https://uploads.lebonbon.fr/source/2025/april/2076398/shutterstock-2478652623_2_1200.jpg',
     category: 'patisserie',
     badge: 'En gros',
   },
@@ -295,7 +295,7 @@ export const PRODUCTS: Product[] = [
     name: 'Cornets gaufrés – lot de 50',
     description: 'Commande en gros uniquement',
     price: 5000,
-    image: 'https://images.pexels.com/photos/1775043/pexels-photo-1775043.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    image: 'https://images.pexels.com/photos/4916688/pexels-photo-4916688.jpeg?auto=compress&cs=tinysrgb&w=1200',
     category: 'patisserie',
     badge: 'En gros',
   },
