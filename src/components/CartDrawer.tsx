@@ -112,7 +112,7 @@ export default function CartDrawer() {
       `🚚 ${delivery.label}`,
       `💰 *${delivery.isFree ? 'TOTAL' : 'MONTANT DES PRODUITS'} : ${formatFCFA(total)}*`,
       '',
-      `👤 Nom du client : ${name.trim()}`,
+      `👤 Nom du client : ${name.trim()}`,\n      `📞 Téléphone : ${phone.trim()}`,
       `📍 Quartier : ${quartier}`,
       geo.status === 'ok' ? `🗺️ Position GPS exacte : ${geo.link}` : '',
       `💳 Paiement : ${PAYMENT_METHODS.find((p) => p.id === payment)?.label}`,
@@ -122,9 +122,8 @@ export default function CartDrawer() {
       .filter(Boolean)
       .join('\n');
 
-    let orderId: string | null = null;
     try {
-      const { data, error: orderError } = await supabase!
+      const { error: orderError } = await supabase!
         .from('order_requests')
         .insert({
           customer_name: name.trim(),
@@ -138,11 +137,8 @@ export default function CartDrawer() {
           status: 'received',
           payment_status: 'unpaid',
           source: 'whatsapp',
-        })
-        .select('id')
-        .single();
+        });
       if (orderError) throw orderError;
-      orderId = data.id;
     } catch (err) {
       console.error('YA BISO order registration:', err);
       setSubmitting(false);
