@@ -45,7 +45,9 @@ export default function Admin() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [rows, setRows] = useState<StatRow[] | null>(null);
-  const [orders, setOrders] = useState<OrderRow[]>([]);\n  const [ordersLoading, setOrdersLoading] = useState(false);\n  const [ordersError, setOrdersError] = useState('');
+  const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersError, setOrdersError] = useState('');
   const [period, setPeriod] = useState<Period>('jour');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
