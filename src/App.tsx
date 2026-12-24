@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import Admin from '@/components/Admin';
 import { CartProvider } from '@/context/CartContext';
 import Navbar from '@/components/Navbar';
 import Marquee from '@/components/Marquee';
@@ -9,6 +11,17 @@ import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
 
 export default function App() {
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const update = () => {
+      setHash(window.location.hash);
+      if (window.location.hash === '#admin') window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
+  if (hash === '#admin') return <Admin />;
+
   return (
     <CartProvider>
       <div className="min-h-screen bg-ink-950 text-white overflow-x-hidden">

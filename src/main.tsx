@@ -1,4 +1,5 @@
 import './pwa';
+import { startTracking } from './lib/stats';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
@@ -22,6 +23,8 @@ function Welcome() {
     </main>
   );
 }
+
+startTracking();
 
 const root = createRoot(document.getElementById('root')!);
 root.render(<Welcome />);
