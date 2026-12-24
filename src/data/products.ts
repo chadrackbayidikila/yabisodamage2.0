@@ -214,7 +214,7 @@ export const PRODUCTS: Product[] = [
     name: 'Entremets chocolat',
     description: 'Entremets gourmand au chocolat',
     price: 500,
-    image: 'https://www.capitalwholesalers.com/cdn/shop/files/IMG-4987_1200x1200.jpg?v=1701993762',
+    image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=85',
     category: 'patisserie',
   },
   {
@@ -222,7 +222,7 @@ export const PRODUCTS: Product[] = [
     name: 'Entremets fraise',
     description: 'Entremets gourmand à la fraise',
     price: 500,
-    image: 'https://cdn.lyckasmedmat.se/35860-home_default/bavarois-mix-jordgubb-funcakes.jpg',
+    image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=1200&q=85',
     category: 'patisserie',
   },
   {
@@ -254,7 +254,7 @@ export const PRODUCTS: Product[] = [
     name: 'Glace à tige',
     description: 'Dès 150 FCFA',
     price: 150,
-    image: 'https://pro-interactive.ru/netcat_files/multifile/160/62864/preview_fruktovy_led_1.jpg',
+    image: 'https://images.unsplash.com/photo-1560008581-09826d1de69e?auto=format&fit=crop&w=1200&q=85',
     category: 'patisserie',
   },
   {
