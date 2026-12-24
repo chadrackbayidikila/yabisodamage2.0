@@ -41,6 +41,8 @@ export default function CartDrawer() {
   const { lines, add, remove, clear, total, isOpen, setOpen } = useCart();
   const delivery = getDeliveryInfo(lines.map((line) => line.product));
   const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [quartier, setQuartier] = useState('');
   const [payment, setPayment] = useState('');
   const [geo, setGeo] = useState<GeoState>({ status: 'idle' });
@@ -82,18 +84,20 @@ export default function CartDrawer() {
     );
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (!navigator.onLine) {
       setIsOnline(false);
       setError('Connexion Internet requise pour envoyer votre commande. Votre panier est conservé : reconnectez-vous puis réessayez.');
       return;
     }
     if (lines.length === 0) return;
-    if (!name.trim() || !quartier || !payment) {
-      setError('Merci de renseigner votre nom, votre quartier et le mode de paiement.');
+    if (!name.trim() || !phone.trim() || !quartier || !payment) {
+      setError('Merci de renseigner votre nom, votre téléphone, votre quartier et le mode de paiement.');
       return;
     }
     setError('');
+    if (submitting) return;
+    setSubmitting(true);
 
     const rows = lines.map(
       (l, i) => `${i + 1}. ${l.product.name} x${l.qty} — ${formatFCFA(l.product.price * l.qty)}`,
@@ -118,12 +122,43 @@ export default function CartDrawer() {
       .filter(Boolean)
       .join('\n');
 
+    let orderId: string | null = null;
+    try {
+      const { data, error: orderError } = await (await import('@/lib/stats')).supabase!
+        .from('order_requests')
+        .insert({
+          customer_name: name.trim(),
+          customer_phone: phone.trim(),
+          neighborhood: quartier,
+          gps_url: geo.status === 'ok' ? geo.link : null,
+          payment_method: payment,
+          items: lines.map((line) => ({ product_id: line.product.id, name: line.product.name, unit_price_xaf: line.product.price, quantity: line.qty })),
+          subtotal_xaf: total,
+          delivery_label: delivery.label,
+          status: 'received',
+          payment_status: 'unpaid',
+          source: 'whatsapp',
+        })
+        .select('id')
+        .single();
+      if (orderError) throw orderError;
+      orderId = data.id;
+    } catch (err) {
+      console.error('YA BISO order registration:', err);
+      setSubmitting(false);
+      setError("Impossible d'enregistrer la commande. Vérifie ta connexion et réessaie ; WhatsApp n'a pas encore été ouvert.");
+      return;
+    }
+
+    const orderMessage = message + (orderId ? `\\n\\n🔖 Référence commande : ${orderId.slice(0, 8).toUpperCase()}` : '');
     track('order');
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(orderMessage)}`, '_blank');
+    setSubmitting(false);
   };
 
   const resetForm = () => {
     setName('');
+    setPhone('');
     setQuartier('');
     setPayment('');
     setGeo({ status: 'idle' });
@@ -263,6 +298,22 @@ export default function CartDrawer() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Ex : Jean MBOUSSA"
+                        className="mt-2 w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:border-brand-gold/50 focus:outline-none focus:ring-2 focus:ring-brand-gold/20 transition"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="customer-phone" className="text-xs font-semibold uppercase tracking-wider text-white/60">
+                        Téléphone du client
+                      </label>
+                      <input
+                        id="customer-phone"
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="Ex : 06 123 45 67"
                         className="mt-2 w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:border-brand-gold/50 focus:outline-none focus:ring-2 focus:ring-brand-gold/20 transition"
                       />
                     </div>
@@ -424,11 +475,11 @@ export default function CartDrawer() {
                     whileHover={isOnline ? { scale: 1.02 } : undefined}
                     whileTap={isOnline ? { scale: 0.97 } : undefined}
                     onClick={submit}
-                    disabled={!isOnline}
+                    disabled={!isOnline || submitting}
                     className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-brand-green via-emerald-600 to-brand-orange bg-[length:200%_auto] px-6 py-4 font-display text-sm font-bold text-white shadow-xl shadow-brand-green/30 transition-[background-position] duration-500 hover:bg-right disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Send className="w-5 h-5" />
-                    {isOnline ? 'Envoyer ma commande sur WhatsApp' : 'Commande indisponible hors connexion'}
+                    {!isOnline ? 'Commande indisponible hors connexion' : submitting ? 'Enregistrement de la commande…' : 'Envoyer ma commande sur WhatsApp'}
                   </motion.button>
 
                   <div className="flex items-center justify-between text-xs">
