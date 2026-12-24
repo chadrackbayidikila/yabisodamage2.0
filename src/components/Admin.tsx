@@ -36,7 +36,7 @@ export default function Admin() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(() => window.location.hash.includes('type=recovery'));
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
 
   const owner = sessionEmail?.toLowerCase() === OWNER_EMAIL;

@@ -20,7 +20,8 @@ export default function App() {
     window.addEventListener('hashchange', update);
     return () => window.removeEventListener('hashchange', update);
   }, []);
-  if (hash === '#admin') return <Admin />;
+  const recoveryLink = window.location.hash.includes('type=recovery') || window.location.hash.includes('access_token=');
+  if (hash === '#admin' || recoveryLink) return <Admin />;
 
   return (
     <CartProvider>
