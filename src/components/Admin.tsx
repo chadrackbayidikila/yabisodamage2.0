@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Activity, Download, Eye, LogOut, RefreshCw, ShieldCheck, ShoppingBag, TrendingUp } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Activity, Download, Eye, LogOut, Mail, RefreshCw, ShieldCheck, ShoppingBag, TrendingUp, Lock } from 'lucide-react';
 import { supabase } from '@/lib/stats';
 
 type StatRow = { kind: 'order' | 'visit' | 'install'; jour: number; semaine: number; mois: number; annee: number };
 type Period = 'jour' | 'semaine' | 'mois' | 'annee';
 
 const OWNER_EMAIL = 'chadrackbayidikila150@gmail.com';
+const SITE_URL = 'https://yabisodamage.pages.dev';
 const PERIODS: { id: Period; label: string }[] = [
   { id: 'jour', label: "Aujourd'hui" },
   { id: 'semaine', label: 'Cette semaine' },
@@ -13,6 +14,7 @@ const PERIODS: { id: Period; label: string }[] = [
   { id: 'annee', label: 'Cette année' },
 ];
 const button = 'inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-orange-600 px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50';
+const field = 'w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-emerald-400';
 
 function Metric({ title, value, hint, icon: Icon }: { title: string; value: number | string; hint: string; icon: typeof Eye }) {
   return <article className="glass rounded-2xl p-4 sm:p-5">
@@ -28,14 +30,22 @@ function Metric({ title, value, hint, icon: Icon }: { title: string; value: numb
 export default function Admin() {
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [oauthLoading, setOauthLoading] = useState(false);
+  const [email, setEmail] = useState(OWNER_EMAIL);
+  const [password, setPassword] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
+  const [resetRequested, setResetRequested] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(() => window.location.hash.includes('type=recovery'));
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [rows, setRows] = useState<StatRow[] | null>(null);
   const [period, setPeriod] = useState<Period>('jour');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
 
   const owner = sessionEmail?.toLowerCase() === OWNER_EMAIL;
+
   const load = useCallback(async () => {
     if (!supabase || !owner) return;
     setLoading(true);
@@ -56,11 +66,12 @@ export default function Admin() {
     let alive = true;
     supabase.auth.getSession().then(({ data }) => {
       if (!alive) return;
-      setSessionEmail(data.session?.user.email ?? null);
+      setSessionEmail(data.session?.user.email?.toLowerCase() ?? null);
       setAuthReady(true);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSessionEmail(session?.user.email ?? null);
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      setSessionEmail(session?.user.email?.toLowerCase() ?? null);
+      if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
     });
     return () => { alive = false; listener.subscription.unsubscribe(); };
   }, []);
@@ -72,40 +83,101 @@ export default function Admin() {
 
   useEffect(() => {
     if (sessionEmail && !owner) {
-      setError('Ce compte ne dispose pas des droits administrateur.');
+      setError("Cette adresse e-mail n'est pas autorisée à accéder à l'administration.");
       void supabase?.auth.signOut();
     }
   }, [sessionEmail, owner]);
 
-  const signInWithGoogle = async () => {
-    if (!supabase || oauthLoading) return;
-    setOauthLoading(true);
+  const signIn = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setError('');
-    const { error: oauthError } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: 'https://yabisodamage.pages.dev/#admin',
-        queryParams: { prompt: 'select_account' },
-      },
-    });
-    if (oauthError) {
-      setError("La connexion Google n'a pas pu démarrer. Vérifie que Google est activé dans Supabase Auth.");
-      setOauthLoading(false);
+    setSuccess('');
+    if (!supabase || authLoading) return;
+    if (email.trim().toLowerCase() !== OWNER_EMAIL) {
+      setError("Accès refusé : seule l'adresse administrateur autorisée peut se connecter.");
+      return;
     }
+    if (!password) {
+      setError('Saisis ton mot de passe.');
+      return;
+    }
+    setAuthLoading(true);
+    const { data, error: signInError } = await supabase.auth.signInWithPassword({
+      email: OWNER_EMAIL,
+      password,
+    });
+    setAuthLoading(false);
+    if (signInError || data.user?.email?.toLowerCase() !== OWNER_EMAIL) {
+      await supabase.auth.signOut();
+      setError('Connexion refusée. Vérifie ton adresse e-mail et ton mot de passe.');
+      return;
+    }
+    setSessionEmail(OWNER_EMAIL);
+    setPassword('');
   };
+
+  const requestPasswordReset = async () => {
+    setError('');
+    setSuccess('');
+    if (!supabase || authLoading) return;
+    if (email.trim().toLowerCase() !== OWNER_EMAIL) {
+      setError("La récupération est réservée à l'adresse administrateur.");
+      return;
+    }
+    setAuthLoading(true);
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(OWNER_EMAIL, {
+      redirectTo: SITE_URL + '/#admin',
+    });
+    setAuthLoading(false);
+    if (resetError) {
+      setError("Impossible d'envoyer le lien de récupération. Réessaie plus tard.");
+      return;
+    }
+    setResetRequested(true);
+    setSuccess('Un lien de réinitialisation a été envoyé à ton adresse e-mail. Consulte aussi les courriers indésirables.');
+  };
+
+  const updatePassword = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError('');
+    setSuccess('');
+    if (!supabase || authLoading) return;
+    if (newPassword.length < 8) {
+      setError('Choisis un mot de passe contenant au moins 8 caractères.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError('Les deux mots de passe ne correspondent pas.');
+      return;
+    }
+    setAuthLoading(true);
+    const { data, error: updateError } = await supabase.auth.updateUser({ password: newPassword });
+    setAuthLoading(false);
+    if (updateError || data.user?.email?.toLowerCase() !== OWNER_EMAIL) {
+      setError("La mise à jour du mot de passe a échoué. Demande un nouveau lien de récupération.");
+      return;
+    }
+    setPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setRecoveryMode(false);
+    window.history.replaceState(null, '', window.location.pathname + '#admin');
+    setSessionEmail(OWNER_EMAIL);
+    setSuccess('Mot de passe mis à jour. Tu peux maintenant accéder à ton tableau de bord.');
+  };
+
+  const signOut = async () => { await supabase?.auth.signOut(); setRows(null); setPassword(''); };
 
   const values = useMemo(() => {
     const get = (kind: StatRow['kind']) => rows?.find((row) => row.kind === kind)?.[period] ?? 0;
     return { visits: get('visit'), installs: get('install'), orders: get('order') };
   }, [rows, period]);
 
-  const signOut = async () => { await supabase?.auth.signOut(); setRows(null); };
-
   return <main className="min-h-screen bg-ink-950 px-4 py-6 text-white sm:px-6 sm:py-10">
     <div className="mx-auto max-w-6xl space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <a href="/" className="text-sm text-white/55 transition hover:text-white">← Retour à YA BISO DAMAGE</a>
-        {owner && <button onClick={signOut} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/60 hover:bg-white/5 hover:text-white"><LogOut className="h-4 w-4" /> Déconnexion</button>}
+        {owner && !recoveryMode && <button onClick={signOut} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/60 hover:bg-white/5 hover:text-white"><LogOut className="h-4 w-4" /> Déconnexion</button>}
       </header>
 
       <section className="space-y-2">
@@ -114,21 +186,38 @@ export default function Admin() {
         <p className="text-sm text-white/50">Suivi réel de l'activité du site et des commandes envoyées.</p>
       </section>
 
-      {!supabase && <div role="alert" className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-200">Configuration Supabase manquante. Ajoute VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY dans les variables Cloudflare Pages.</div>}
+      {!supabase && <div role="alert" className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-200">Configuration Supabase manquante. Le service de connexion n'est pas disponible.</div>}
       {error && <div role="alert" className="rounded-xl border border-amber-400/25 bg-amber-500/10 p-4 text-sm text-amber-200">{error}</div>}
+      {success && <div role="status" className="rounded-xl border border-emerald-400/25 bg-emerald-500/10 p-4 text-sm text-emerald-200">{success}</div>}
 
       {!authReady ? <div className="glass rounded-2xl p-6 text-sm text-white/60">Vérification de la session…</div> :
+        recoveryMode ? <section className="glass max-w-md rounded-2xl p-5 sm:p-7">
+          <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-400/10 text-emerald-300"><Lock className="h-6 w-6" /></div>
+          <h2 className="font-display text-xl font-bold">Créer un nouveau mot de passe</h2>
+          <p className="mt-2 text-sm leading-6 text-white/50">Choisis un mot de passe pour ton espace administrateur.</p>
+          <form onSubmit={(event) => void updatePassword(event)} className="mt-5 space-y-3">
+            <input className={field} type="password" autoComplete="new-password" minLength={8} placeholder="Nouveau mot de passe" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required />
+            <input className={field} type="password" autoComplete="new-password" minLength={8} placeholder="Confirmer le mot de passe" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
+            <button className={button + ' w-full'} type="submit" disabled={!supabase || authLoading}>{authLoading ? 'Enregistrement…' : 'Enregistrer le nouveau mot de passe'}</button>
+          </form>
+        </section> :
         !owner ? <section className="glass max-w-md rounded-2xl p-5 sm:p-7">
           <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-400/10 text-emerald-300"><ShieldCheck className="h-6 w-6" /></div>
           <h2 className="font-display text-xl font-bold">Connexion administrateur</h2>
-          <p className="mt-2 text-sm leading-6 text-white/50">Connecte-toi avec Google. Seule l'adresse propriétaire autorisée peut ouvrir cet espace.</p>
-          <div className="mt-5 space-y-3">
-            <button type="button" onClick={() => void signInWithGoogle()} className={button + ' w-full'} disabled={!supabase || oauthLoading}>
-              <ShieldCheck className="h-5 w-5" />
-              {oauthLoading ? 'Redirection vers Google…' : 'Continuer avec Google'}
-            </button>
-            <p className="text-center text-xs leading-5 text-white/40">Adresse autorisée : {OWNER_EMAIL}. Toute autre adresse sera automatiquement refusée.</p>
-          </div>
+          <p className="mt-2 text-sm leading-6 text-white/50">Saisis ton adresse e-mail et le mot de passe de ton espace administrateur.</p>
+          <form onSubmit={(event) => void signIn(event)} className="mt-5 space-y-3">
+            <label className="block space-y-2 text-xs font-semibold text-white/60">
+              Adresse e-mail
+              <span className="relative block"><Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" /><input className={field + ' pl-10'} type="email" autoComplete="username" placeholder="Ton adresse e-mail" value={email} onChange={(event) => setEmail(event.target.value)} required /></span>
+            </label>
+            <label className="block space-y-2 text-xs font-semibold text-white/60">
+              Mot de passe
+              <span className="relative block"><Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" /><input className={field + ' pl-10'} type="password" autoComplete="current-password" placeholder="Ton mot de passe" value={password} onChange={(event) => setPassword(event.target.value)} required /></span>
+            </label>
+            <button className={button + ' w-full'} type="submit" disabled={!supabase || authLoading}>{authLoading ? 'Connexion…' : 'Se connecter'}</button>
+          </form>
+          <button type="button" onClick={() => void requestPasswordReset()} disabled={!supabase || authLoading || resetRequested} className="mt-4 w-full text-center text-sm font-semibold text-emerald-300 hover:text-emerald-200 disabled:opacity-50">{resetRequested ? 'Lien de récupération envoyé' : 'Mot de passe oublié ?'}</button>
+          <p className="mt-4 text-center text-xs leading-5 text-white/40">Accès réservé à {OWNER_EMAIL}. Toute autre adresse est refusée.</p>
         </section> :
         <>
           <section className="flex flex-wrap items-center justify-between gap-3">
