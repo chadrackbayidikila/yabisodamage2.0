@@ -5,6 +5,34 @@ import { Plus, Flame, LayoutGrid, Pizza, Milk, UtensilsCrossed, CupSoda, CakeSli
 import { useCart } from '@/context/CartContext';
 import { PRODUCTS, CATEGORIES, formatFCFA, type Product } from '@/data/products';
 
+function getProductImageSources(source: string) {
+  try {
+    const original = new URL(source);
+    const isUnsplash = original.hostname === 'images.unsplash.com';
+    const isPexels = original.hostname === 'images.pexels.com';
+
+    if (!isUnsplash && !isPexels) return { src: source, srcSet: undefined };
+
+    const build = (width: number) => {
+      const url = new URL(source);
+      url.searchParams.set('w', String(width));
+      if (isPexels) url.searchParams.set('h', String(Math.round(width * 0.69)));
+      if (isUnsplash) {
+        url.searchParams.set('q', '78');
+        url.searchParams.set('auto', 'format');
+      }
+      return url.toString();
+    };
+
+    return {
+      src: build(800),
+      srcSet: `${build(480)} 480w, ${build(800)} 800w`,
+    };
+  } catch {
+    return { src: source, srcSet: undefined };
+  }
+}
+
 function ProductCard({ product, index }: { product: Product; index: number }) {
   const { add, lastAdded } = useCart();
   const justAdded = lastAdded === product.id;
@@ -14,7 +42,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.92 }}
-      transition={{ duration: 0.45, delay: Math.min(index, 3) * 0.04, type: 'spring', stiffness: 90 }}
+      transition={{ duration: 0.24, delay: Math.min(index, 2) * 0.02, ease: 'easeOut' }}
       className="group relative rounded-3xl overflow-hidden glass glow-card"
     >
       <motion.div
@@ -23,8 +51,11 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
         className="relative h-52 sm:h-56 overflow-hidden"
       >
         <img
-          src={product.image}
+          {...getProductImageSources(product.image)}
           alt={product.name}
+          width={800}
+          height={560}
+          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw"
           loading={index < 2 ? "eager" : "lazy"}
           fetchPriority={index === 0 ? "high" : "auto"}
           decoding="async"
