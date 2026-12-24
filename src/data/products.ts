@@ -300,7 +300,8 @@ export const PRODUCTS: Product[] = [
     badge: 'En gros',
   },
 ];
-\nexport const WHATSAPP_NUMBER = '242066869256';
+
+export const WHATSAPP_NUMBER = '242066869256';
 
 export const QUARTIERS = [
   'Centre-Ville',
