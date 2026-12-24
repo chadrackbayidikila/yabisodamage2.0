@@ -270,7 +270,7 @@ export const PRODUCTS: Product[] = [
     name: 'Petits pains et brioche tressée',
     description: 'Dès 1 000 FCFA',
     price: 1000,
-    image: 'https://cdn.mindmegette.hu/2025/08/JUv3DkHPmDb6cJl3l7R8AKBDDRXPZOjrwCUVqVyddn4/fill/0/0/no/1/aHR0cHM6Ly9jbXNjZG4uYXBwLmNvbnRlbnQucHJpdmF0ZS9jb250ZW50L2ZmZjc1NjY0MzkyMTQxMGViMmNmYzUwNjZhMWM5M2I1.webp',
+    image: 'https://images.unsplash.com/photo-1552302094-91d111d7aad0?auto=format&fit=crop&fm=jpg&q=85&w=1200',
     category: 'patisserie',
   },
   {
