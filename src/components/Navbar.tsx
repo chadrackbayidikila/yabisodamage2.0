@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Download, Share, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
@@ -20,6 +20,7 @@ export default function Navbar() {
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [showInstallHelp, setShowInstallHelp] = useState(false);
+  const logoTapAt = useRef(0);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -76,7 +77,7 @@ export default function Navbar() {
           }`}
         >
           <nav className="max-w-7xl mx-auto flex items-center justify-between gap-2 px-3 sm:px-6 h-16 sm:h-18">
-            <a href="#" className="flex min-w-0 items-center gap-2 sm:gap-3 group">
+            <a href="#admin" onClick={(event) => { event.preventDefault(); const now = Date.now(); if (now - logoTapAt.current < 700) { window.location.hash = "admin"; logoTapAt.current = 0; } else { logoTapAt.current = now; } }} aria-label="Logo YA BISO DAMAGE — double-cliquez pour ouvrir l’administration" className="flex min-w-0 items-center gap-2 sm:gap-3 group">
               <motion.div
                 whileHover={{ rotate: -8, scale: 1.08 }}
                 transition={{ type: 'spring', stiffness: 300 }}
