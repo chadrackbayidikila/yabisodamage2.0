@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Flame, LayoutGrid, Pizza, Milk, UtensilsCrossed, CupSoda } from 'lucide-react';
+import { Plus, Flame, LayoutGrid, Pizza, Milk, UtensilsCrossed, CupSoda, CakeSlice } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { PRODUCTS, CATEGORIES, formatFCFA, type Product } from '@/data/products';
 
@@ -28,6 +28,12 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
           loading={index < 2 ? "eager" : "lazy"}
           fetchPriority={index === 0 ? "high" : "auto"}
           decoding="async"
+          referrerPolicy="no-referrer"
+          onError={(event) => {
+            const image = event.currentTarget;
+            image.onerror = null;
+            image.src = '/images/image-fallback.svg';
+          }}
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-900 via-transparent to-transparent" />
@@ -77,6 +83,7 @@ const categoryIcons = {
   yaourts: Milk,
   plats: UtensilsCrossed,
   boissons: CupSoda,
+  patisserie: CakeSlice,
 };
 
 export default function Menu() {
@@ -183,7 +190,7 @@ export default function Menu() {
             className="fixed inset-x-0 bottom-0 z-[9999] border-t border-white/15 bg-ink-950/95 backdrop-blur-xl"
             style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 9999, backgroundColor: '#0b1711', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
           >
-            <div className="mx-auto grid max-w-xl grid-cols-5 gap-1 px-2 py-2">
+            <div className="mx-auto grid max-w-xl grid-cols-6 gap-1 px-2 py-2">
               {CATEGORIES.map((cat) => {
                 const Icon = categoryIcons[cat.id];
                 const isActive = active === cat.id;

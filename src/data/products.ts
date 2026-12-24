@@ -8,7 +8,7 @@ export type Product = {
   badge?: string;
 };
 
-export type CategoryId = 'pizzas' | 'yaourts' | 'plats' | 'boissons';
+export type CategoryId = 'pizzas' | 'yaourts' | 'plats' | 'boissons' | 'patisserie';
 
 export type DeliveryInfo = {
   isFree: boolean;
@@ -22,6 +22,7 @@ export const CATEGORIES: { id: 'all' | CategoryId; label: string }[] = [
   { id: 'yaourts', label: 'Yaourts Maison' },
   { id: 'plats', label: 'Plats & Grillades' },
   { id: 'boissons', label: 'Boissons' },
+  { id: 'patisserie', label: 'Pâtisserie' },
 ];
 
 export const PRODUCTS: Product[] = [
@@ -198,6 +199,105 @@ export const PRODUCTS: Product[] = [
     image:
       'https://images.pexels.com/photos/15267076/pexels-photo-15267076.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     category: 'boissons',
+  },
+  {
+    id: 20,
+    name: 'Gâteaux événementiels',
+    description: 'Dès 5 000 FCFA. Sur commande et personnalisé selon vos envies.',
+    price: 5000,
+    image: 'https://images.unsplash.com/photo-1545696563-af8f6ec2295a?auto=format&fit=crop&w=1200&q=85',
+    category: 'patisserie',
+    badge: 'Sur commande',
+  },
+  {
+    id: 21,
+    name: 'Entremets chocolat',
+    description: 'Entremets gourmand au chocolat',
+    price: 500,
+    image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=85',
+    category: 'patisserie',
+  },
+  {
+    id: 22,
+    name: 'Entremets fraise',
+    description: 'Entremets gourmand à la fraise',
+    price: 500,
+    image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=1200&q=85',
+    category: 'patisserie',
+  },
+  {
+    id: 23,
+    name: 'Entremets banane',
+    description: 'Entremets gourmand à la banane',
+    price: 500,
+    image: 'https://static.wixstatic.com/media/446aef_c197532ed1404867847efb53fbfd2da8~mv2.jpg/v1/fill/w_980%2Ch_1307%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/446aef_c197532ed1404867847efb53fbfd2da8~mv2.jpg',
+    category: 'patisserie',
+  },
+  {
+    id: 24,
+    name: 'Bûche',
+    description: 'Dès 3 000 FCFA',
+    price: 3000,
+    image: 'https://fr-chatelaine.mblycdn.com/uploads/frch/2024/12/Buche-noel-chocolat_800.jpg',
+    category: 'patisserie',
+  },
+  {
+    id: 25,
+    name: 'Donuts',
+    description: 'Dès 1 000 FCFA',
+    price: 1000,
+    image: 'https://images.unsplash.com/photo-1618411640018-972400a01458?auto=format&fit=crop&w=1200&q=85',
+    category: 'patisserie',
+  },
+  {
+    id: 26,
+    name: 'Glace à tige',
+    description: 'Dès 150 FCFA',
+    price: 150,
+    image: 'https://images.unsplash.com/photo-1560008581-09826d1de69e?auto=format&fit=crop&w=1200&q=85',
+    category: 'patisserie',
+  },
+  {
+    id: 27,
+    name: 'Brioches',
+    description: 'Dès 1 000 FCFA',
+    price: 1000,
+    image: 'https://uploads.lebonbon.fr/source/2025/april/2076398/shutterstock-2478652623_2_1200.jpg',
+    category: 'patisserie',
+  },
+  {
+    id: 28,
+    name: 'Petits pains et brioche tressée',
+    description: 'Dès 1 000 FCFA',
+    price: 1000,
+    image: 'https://images.unsplash.com/photo-1552302094-91d111d7aad0?auto=format&fit=crop&fm=jpg&q=85&w=1200',
+    category: 'patisserie',
+  },
+  {
+    id: 29,
+    name: 'Madeleines',
+    description: 'Dès 1 000 FCFA',
+    price: 1000,
+    image: 'https://static.showit.co/400/luquD2gMQ2SIghSd2G2jbg/242160/french-madeleines-french-vanilla-photography.jpg',
+    category: 'patisserie',
+  },
+  {
+    id: 30,
+    name: 'Brioches – lot de 50',
+    description: 'Commande en gros uniquement',
+    price: 2250,
+    image: 'https://uploads.lebonbon.fr/source/2025/april/2076398/shutterstock-2478652623_2_1200.jpg',
+    category: 'patisserie',
+    badge: 'En gros',
+  },
+  {
+    id: 31,
+    name: 'Cornets gaufrés – lot de 50',
+    description: 'Commande en gros uniquement',
+    price: 5000,
+    image: 'https://images.pexels.com/photos/4916688/pexels-photo-4916688.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    category: 'patisserie',
+    badge: 'En gros',
   },
 ];
 
