@@ -202,7 +202,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 20,
-    name: 'Gâteau d’anniversaire',
+    name: 'Gâteaux événementiels',
     description: 'Dès 5 000 FCFA. Sur commande et personnalisé selon vos envies.',
     price: 5000,
     image: 'https://images.unsplash.com/photo-1545696563-af8f6ec2295a?auto=format&fit=crop&w=1200&q=85',
