@@ -8,7 +8,7 @@ export type Product = {
   badge?: string;
 };
 
-export type CategoryId = 'pizzas' | 'yaourts' | 'plats' | 'boissons';
+export type CategoryId = 'pizzas' | 'yaourts' | 'plats' | 'boissons' | 'patisserie';
 
 export type DeliveryInfo = {
   isFree: boolean;
@@ -22,6 +22,7 @@ export const CATEGORIES: { id: 'all' | CategoryId; label: string }[] = [
   { id: 'yaourts', label: 'Yaourts Maison' },
   { id: 'plats', label: 'Plats & Grillades' },
   { id: 'boissons', label: 'Boissons' },
+  { id: 'patisserie', label: 'Pâtisserie' },
 ];
 
 export const PRODUCTS: Product[] = [
@@ -199,9 +200,107 @@ export const PRODUCTS: Product[] = [
       'https://images.pexels.com/photos/15267076/pexels-photo-15267076.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     category: 'boissons',
   },
+  {
+    id: 20,
+    name: 'Gâteau d’anniversaire',
+    description: 'Dès 5 000 FCFA. Sur commande et personnalisé selon vos envies.',
+    price: 5000,
+    image: 'https://images.pexels.com/photos/291528/pexels-photo-291528.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'patisserie',
+    badge: 'Sur commande',
+  },
+  {
+    id: 21,
+    name: 'Entremets chocolat',
+    description: 'Entremets gourmand au chocolat',
+    price: 500,
+    image: 'https://images.pexels.com/photos/291528/pexels-photo-291528.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'patisserie',
+  },
+  {
+    id: 22,
+    name: 'Entremets fraise',
+    description: 'Entremets gourmand à la fraise',
+    price: 500,
+    image: 'https://images.pexels.com/photos/291528/pexels-photo-291528.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'patisserie',
+  },
+  {
+    id: 23,
+    name: 'Entremets banane',
+    description: 'Entremets gourmand à la banane',
+    price: 500,
+    image: 'https://images.pexels.com/photos/291528/pexels-photo-291528.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'patisserie',
+  },
+  {
+    id: 24,
+    name: 'Bûche',
+    description: 'Dès 3 000 FCFA',
+    price: 3000,
+    image: 'https://images.pexels.com/photos/291528/pexels-photo-291528.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'patisserie',
+  },
+  {
+    id: 25,
+    name: 'Donuts',
+    description: 'Dès 1 000 FCFA',
+    price: 1000,
+    image: 'https://images.pexels.com/photos/209206/pexels-photo-209206.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'patisserie',
+  },
+  {
+    id: 26,
+    name: 'Glace à tige',
+    description: 'Dès 150 FCFA',
+    price: 150,
+    image: 'https://images.pexels.com/photos/1352278/pexels-photo-1352278.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'patisserie',
+  },
+  {
+    id: 27,
+    name: 'Brioches',
+    description: 'Dès 1 000 FCFA',
+    price: 1000,
+    image: 'https://images.pexels.com/photos/1775043/pexels-photo-1775043.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'patisserie',
+  },
+  {
+    id: 28,
+    name: 'Petits pains et brioche tressée',
+    description: 'Dès 1 000 FCFA',
+    price: 1000,
+    image: 'https://images.pexels.com/photos/1775043/pexels-photo-1775043.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'patisserie',
+  },
+  {
+    id: 29,
+    name: 'Madeleines',
+    description: 'Dès 1 000 FCFA',
+    price: 1000,
+    image: 'https://images.pexels.com/photos/1775043/pexels-photo-1775043.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'patisserie',
+  },
+  {
+    id: 30,
+    name: 'Brioches – lot de 50',
+    description: 'Commande en gros uniquement',
+    price: 2250,
+    image: 'https://images.pexels.com/photos/1775043/pexels-photo-1775043.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'patisserie',
+    badge: 'En gros',
+  },
+  {
+    id: 31,
+    name: 'Cornets gaufrés – lot de 50',
+    description: 'Commande en gros uniquement',
+    price: 5000,
+    image: 'https://images.pexels.com/photos/1775043/pexels-photo-1775043.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'patisserie',
+    badge: 'En gros',
+  },
 ];
-
-export const WHATSAPP_NUMBER = '242066869256';
+\nexport const WHATSAPP_NUMBER = '242066869256';
 
 export const QUARTIERS = [
   'Centre-Ville',
