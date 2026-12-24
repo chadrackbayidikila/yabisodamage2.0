@@ -148,7 +148,8 @@ export default function CartDrawer() {
     }
 
     track('order');
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
+    // Même onglet : Safari bloque window.open après une attente réseau.
+    window.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     setSubmitting(false);
   };
 
