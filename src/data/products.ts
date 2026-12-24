@@ -205,7 +205,7 @@ export const PRODUCTS: Product[] = [
     name: 'Gâteau d’anniversaire',
     description: 'Dès 5 000 FCFA. Sur commande et personnalisé selon vos envies.',
     price: 5000,
-    image: 'https://images.pexels.com/photos/291528/pexels-photo-291528.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    image: 'https://images.unsplash.com/photo-1545696563-af8f6ec2295a?auto=format&fit=crop&w=1200&q=85',
     category: 'patisserie',
     badge: 'Sur commande',
   },
@@ -246,7 +246,7 @@ export const PRODUCTS: Product[] = [
     name: 'Donuts',
     description: 'Dès 1 000 FCFA',
     price: 1000,
-    image: 'https://images.pexels.com/photos/209206/pexels-photo-209206.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    image: 'https://images.unsplash.com/photo-1618411640018-972400a01458?auto=format&fit=crop&w=1200&q=85',
     category: 'patisserie',
   },
   {
