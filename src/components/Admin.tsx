@@ -35,6 +35,8 @@ export default function Admin() {
   const [period, setPeriod] = useState<Period>('jour');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [recoveryMode, setRecoveryMode] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
 
   const owner = sessionEmail?.toLowerCase() === OWNER_EMAIL;
@@ -61,7 +63,8 @@ export default function Admin() {
       setSessionEmail(data.session?.user.email ?? null);
       setAuthReady(true);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
       setSessionEmail(session?.user.email ?? null);
     });
     return () => { alive = false; listener.subscription.unsubscribe(); };
@@ -84,9 +87,38 @@ export default function Admin() {
     if (!supabase) return;
     setLoading(true);
     setError('');
-    const { error: loginError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    setPassword('');
-    if (loginError) setError("Connexion refusée. Vérifie ton e-mail et ton mot de passe.");
+    setNotice('');
+    if (recoveryMode) {
+      if (password.length < 8) {
+        setError('Choisis un nouveau mot de passe de 8 caractères minimum.');
+        setLoading(false);
+        return;
+      }
+      const { error: updateError } = await supabase.auth.updateUser({ password });
+      setPassword('');
+      if (updateError) setError("Le nouveau mot de passe n'a pas pu être enregistré. Réessaie depuis le lien reçu par e-mail.");
+      else {
+        setRecoveryMode(false);
+        setNotice('Mot de passe modifié. Tu peux maintenant ouvrir ton espace administrateur.');
+      }
+    } else {
+      const { error: loginError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      setPassword('');
+      if (loginError) setError("Connexion refusée. Vérifie ton e-mail et ton mot de passe, ou utilise « Mot de passe oublié ».");
+    }
+    setLoading(false);
+  };
+
+  const requestPasswordReset = async () => {
+    if (!supabase) return;
+    setLoading(true);
+    setError('');
+    setNotice('');
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: window.location.origin + '/#admin',
+    });
+    if (resetError) setError("Impossible d'envoyer le lien de réinitialisation. Vérifie l'adresse e-mail et la configuration SMTP Supabase.");
+    else setNotice('Un lien de réinitialisation vient d’être envoyé si cette adresse est enregistrée. Consulte ta boîte de réception et tes courriers indésirables.');
     setLoading(false);
   };
 
@@ -111,17 +143,19 @@ export default function Admin() {
       </section>
 
       {!supabase && <div role="alert" className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-200">Configuration Supabase manquante. Ajoute VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY dans les variables Cloudflare Pages.</div>}
+      {notice && <div role="status" className="rounded-xl border border-emerald-400/25 bg-emerald-500/10 p-4 text-sm text-emerald-200">{notice}</div>}
       {error && <div role="alert" className="rounded-xl border border-amber-400/25 bg-amber-500/10 p-4 text-sm text-amber-200">{error}</div>}
 
       {!authReady ? <div className="glass rounded-2xl p-6 text-sm text-white/60">Vérification de la session…</div> :
         !owner ? <section className="glass max-w-md rounded-2xl p-5 sm:p-7">
           <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-400/10 text-emerald-300"><ShieldCheck className="h-6 w-6" /></div>
-          <h2 className="font-display text-xl font-bold">Connexion administrateur</h2>
-          <p className="mt-2 text-sm leading-6 text-white/50">Accès réservé au compte propriétaire autorisé.</p>
+          <h2 className="font-display text-xl font-bold">{recoveryMode ? 'Créer un nouveau mot de passe' : 'Connexion administrateur'}</h2>
+          <p className="mt-2 text-sm leading-6 text-white/50">{recoveryMode ? 'Choisis un nouveau mot de passe pour sécuriser ton espace.' : 'Accès réservé au compte propriétaire autorisé.'}</p>
           <form onSubmit={login} className="mt-5 space-y-3">
-            <label className="block space-y-1.5 text-xs text-white/60">Adresse e-mail<input className={field} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-            <label className="block space-y-1.5 text-xs text-white/60">Mot de passe<input className={field} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-            <button className={button + ' w-full'} disabled={!supabase || loading}>{loading ? 'Connexion…' : 'Ouvrir mon espace'}</button>
+            {!recoveryMode && <label className="block space-y-1.5 text-xs text-white/60">Adresse e-mail<input className={field} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>}
+            <label className="block space-y-1.5 text-xs text-white/60">{recoveryMode ? 'Nouveau mot de passe (8 caractères minimum)' : 'Mot de passe'}<input className={field} type="password" autoComplete={recoveryMode ? 'new-password' : 'current-password'} required minLength={recoveryMode ? 8 : undefined} value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+            <button className={button + ' w-full'} disabled={!supabase || loading}>{loading ? 'Veuillez patienter…' : recoveryMode ? 'Enregistrer le nouveau mot de passe' : 'Ouvrir mon espace'}</button>
+            {!recoveryMode && <button type="button" onClick={() => void requestPasswordReset()} disabled={!supabase || loading} className="w-full py-2 text-sm font-semibold text-emerald-300 underline-offset-4 hover:underline disabled:opacity-50">Mot de passe oublié ? Recevoir un lien par e-mail</button>}
           </form>
         </section> :
         <>
