@@ -44,7 +44,8 @@ export default function Admin() {
   const [recoveryMode, setRecoveryMode] = useState(() => window.location.hash.includes('type=recovery'));
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [rows, setRows] = useState<StatRow[] | null>(null);\n  const [orders, setOrders] = useState<OrderRow[]>([]);\n  const [ordersLoading, setOrdersLoading] = useState(false);\n  const [ordersError, setOrdersError] = useState('');
+  const [rows, setRows] = useState<StatRow[] | null>(null);
+  const [orders, setOrders] = useState<OrderRow[]>([]);\n  const [ordersLoading, setOrdersLoading] = useState(false);\n  const [ordersError, setOrdersError] = useState('');
   const [period, setPeriod] = useState<Period>('jour');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -202,7 +203,8 @@ export default function Admin() {
 
   const signOut = async () => { await supabase?.auth.signOut(); setRows(null); setPassword(''); };
 
-  const paidDeliveredRevenue = useMemo(() => orders.filter((o) => o.status === 'delivered' && o.payment_status === 'paid').reduce((sum, o) => sum + o.subtotal_xaf, 0), [orders]);\n  const values = useMemo(() => {
+  const paidDeliveredRevenue = useMemo(() => orders.filter((o) => o.status === 'delivered' && o.payment_status === 'paid').reduce((sum, o) => sum + o.subtotal_xaf, 0), [orders]);
+  const values = useMemo(() => {
     const get = (kind: StatRow['kind']) => rows?.find((row) => row.kind === kind)?.[period] ?? 0;
     return { visits: get('visit'), installs: get('install'), orders: get('order') };
   }, [rows, period]);
