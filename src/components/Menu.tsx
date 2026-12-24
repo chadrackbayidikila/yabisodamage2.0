@@ -28,6 +28,12 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
           loading={index < 2 ? "eager" : "lazy"}
           fetchPriority={index === 0 ? "high" : "auto"}
           decoding="async"
+          referrerPolicy="no-referrer"
+          onError={(event) => {
+            const image = event.currentTarget;
+            image.onerror = null;
+            image.src = '/images/image-fallback.svg';
+          }}
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-900 via-transparent to-transparent" />
