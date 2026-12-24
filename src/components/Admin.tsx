@@ -115,7 +115,7 @@ export default function Admin() {
     setError('');
     setNotice('');
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: window.location.origin + '/#admin',
+      redirectTo: 'https://yabisodamage.pages.dev/#admin',
     });
     if (resetError) setError("Impossible d'envoyer le lien de réinitialisation. Vérifie l'adresse e-mail et la configuration SMTP Supabase.");
     else setNotice('Un lien de réinitialisation vient d’être envoyé si cette adresse est enregistrée. Consulte ta boîte de réception et tes courriers indésirables.');
