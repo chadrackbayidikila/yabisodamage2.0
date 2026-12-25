@@ -2,6 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// À lire avant createClient : Supabase efface ensuite le fragment de l'URL.
+export const isRecoveryLink = window.location.hash.includes('type=recovery');
 export const supabase = url && key ? createClient(url, key) : null;
 
 function visitorId(): string | null {
