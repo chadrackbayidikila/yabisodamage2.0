@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Activity, Download, Eye, LogOut, Mail, RefreshCw, ShieldCheck, ShoppingBag, TrendingUp, Lock } from 'lucide-react';
 import { isRecoveryLink, supabase } from '@/lib/stats';
+import AdminCatalog from '@/components/AdminCatalog';
 
 type StatRow = { kind: 'order' | 'visit' | 'install'; jour: number; semaine: number; mois: number; annee: number };
 type Period = 'jour' | 'semaine' | 'mois' | 'annee';
@@ -287,6 +288,8 @@ export default function Admin() {
                 </div>
               </article>)}</div>}
           </section>
+
+          <AdminCatalog />
 
           <section className="grid gap-3 lg:grid-cols-2">
             <article className="glass rounded-2xl p-5">
