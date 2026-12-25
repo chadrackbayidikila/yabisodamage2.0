@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Flame, LayoutGrid, Pizza, Milk, UtensilsCrossed, CupSoda, CakeSlice } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { useUnavailable } from '@/lib/availability';
 import { PRODUCTS, CATEGORIES, formatFCFA, type Product } from '@/data/products';
 import { PRODUCT_IMAGE_SOURCES } from '@/data/product-images.generated';
 
@@ -38,7 +39,7 @@ function getProductImageSources(product: Product) {
   }
 }
 
-function ProductCard({ product, index }: { product: Product; index: number }) {
+function ProductCard({ product, index, unavailable }: { product: Product; index: number; unavailable: boolean }) {
   const { add, lastAdded } = useCart();
   const justAdded = lastAdded === product.id;
 
@@ -99,7 +100,8 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
         <motion.button
           whileTap={{ scale: 0.94 }}
           onClick={() => add(product)}
-          className={`mt-5 w-full inline-flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition-all duration-300 ${
+          disabled={unavailable}
+          className={`disabled:cursor-not-allowed disabled:opacity-40 disabled:grayscale mt-5 w-full inline-flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition-all duration-300 ${
             justAdded
               ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30'
               : 'bg-gradient-to-r from-brand-green to-brand-orange text-white shadow-lg shadow-brand-green/20 hover:shadow-brand-orange/40 hover:brightness-110'
@@ -110,7 +112,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
               justAdded ? 'rotate-45' : 'group-hover:rotate-90'
             }`}
           />
-          {justAdded ? 'Ajouté au panier' : 'Ajouter au panier'}
+          {unavailable ? 'Indisponible' : justAdded ? 'Ajouté au panier' : 'Ajouter au panier'}
         </motion.button>
       </div>
     </motion.article>
@@ -128,6 +130,7 @@ const categoryIcons = {
 
 export default function Menu() {
   const [active, setActive] = useState<string>('all');
+  const unavailable = useUnavailable();
   const sectionRef = useRef<HTMLElement>(null);
   const [barVisible, setBarVisible] = useState(true);
 
@@ -213,7 +216,7 @@ export default function Menu() {
         <motion.div key={active} ref={productsRef} className="scroll-mt-24 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           <AnimatePresence mode="popLayout">
             {filtered.map((product, i) => (
-              <ProductCard key={product.id} product={product} index={i} />
+              <ProductCard key={product.id} product={product} index={i} unavailable={unavailable.has(product.id)} />
             ))}
           </AnimatePresence>
         </motion.div>
