@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Activity, Download, Eye, LogOut, Mail, RefreshCw, ShieldCheck, ShoppingBag, TrendingUp, Lock } from 'lucide-react';
+import { Activity, Download, Eye, LogOut, Mail, RefreshCw, ShieldCheck, ShoppingBag, TrendingUp, Lock, Star, Package } from 'lucide-react';
 import { isRecoveryLink, supabase } from '@/lib/stats';
 import AdminCatalog from '@/components/AdminCatalog';
 
@@ -24,8 +24,8 @@ const PERIODS: { id: Period; label: string }[] = [
 const button = 'inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-orange-600 px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50';
 const field = 'w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-emerald-400';
 
-function Metric({ title, value, hint, icon: Icon }: { title: string; value: number | string; hint: string; icon: typeof Eye }) {
-  return <article className="glass rounded-2xl p-4 sm:p-5">
+function Metric({ title, value, hint, icon: Icon, onClick }: { title: string; value: number | string; hint: string; icon: typeof Eye; onClick?: () => void }) {
+  return <article onClick={onClick} role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined} onKeyDown={(event) => { if (event.key === 'Enter') onClick?.(); }} className={'glass rounded-2xl p-4 sm:p-5' + (onClick ? ' cursor-pointer ring-1 ring-emerald-400/40 active:scale-95' : '')}>
     <div className="flex items-center justify-between gap-3">
       <p className="text-sm text-white/60">{title}</p>
       <span className="rounded-xl bg-white/5 p-2 text-emerald-300"><Icon className="h-5 w-5" /></span>
@@ -35,7 +35,17 @@ function Metric({ title, value, hint, icon: Icon }: { title: string; value: numb
   </article>;
 }
 
+type Tab = 'accueil' | 'commandes' | 'plats' | 'produits';
+const TABS: { id: Tab; label: string; icon: typeof Eye }[] = [
+  { id: 'accueil', label: 'Accueil', icon: TrendingUp },
+  { id: 'commandes', label: 'Commandes', icon: ShoppingBag },
+  { id: 'plats', label: 'Meilleurs plats', icon: Star },
+  { id: 'produits', label: 'Produits', icon: Package },
+];
+
 export default function Admin() {
+  const [tab, setTab] = useState<Tab>('accueil');
+  const openTab = (next: Tab) => { setTab(next); window.scrollTo(0, 0); };
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [email, setEmail] = useState('');
@@ -204,7 +214,7 @@ export default function Admin() {
     setSuccess('Mot de passe mis à jour. Tu peux maintenant accéder à ton tableau de bord.');
   };
 
-  const signOut = async () => { await supabase?.auth.signOut(); setRows(null); setEmail(''); setPassword(''); };
+  const signOut = async () => { await supabase?.auth.signOut(); setRows(null); setEmail(''); setPassword(''); setTab('accueil'); };
 
   const paidDeliveredRevenue = useMemo(() => orders.filter((o) => o.status === 'delivered' && o.payment_status === 'paid').reduce((sum, o) => sum + o.subtotal_xaf, 0), [orders]);
   const values = useMemo(() => {
@@ -212,7 +222,7 @@ export default function Admin() {
     return { visits: get('visit'), installs: get('install'), orders: get('order') };
   }, [rows, period]);
 
-  return <main className="min-h-screen bg-ink-950 px-4 py-6 text-white sm:px-6 sm:py-10">
+  return <main className="min-h-screen bg-ink-950 px-4 pb-28 pt-6 text-white sm:px-6 sm:pt-10">
     <div className="mx-auto max-w-6xl space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <a href="/" className="text-sm text-white/55 transition hover:text-white">← Retour à YA BISO DAMAGE</a>
@@ -258,6 +268,12 @@ export default function Admin() {
           <button type="button" onClick={() => void requestPasswordReset()} disabled={!supabase || authLoading || resetRequested} className="mt-4 w-full text-center text-sm font-semibold text-emerald-300 hover:text-emerald-200 disabled:opacity-50">{resetRequested ? 'Lien de récupération envoyé' : 'Mot de passe oublié ?'}</button>
         </section> :
         <>
+          {tab === 'accueil' && <>
+            <article className="glass rounded-2xl p-5">
+              <div className="flex items-center gap-2 text-emerald-300"><TrendingUp className="h-5 w-5" /><h2 className="font-bold text-white">Chiffre d'affaires</h2></div>
+              <p className="mt-4 font-display text-2xl font-extrabold">{money(paidDeliveredRevenue)}</p>
+              <p className="mt-2 text-sm leading-6 text-white/50">Somme des commandes marquées livrées et payées manuellement. Les clics WhatsApp ne sont jamais comptés comme ventes encaissées.</p>
+            </article>
           <section className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">
               {PERIODS.map((item) => <button key={item.id} onClick={() => setPeriod(item.id)} className={period === item.id ? 'rounded-full bg-white px-4 py-2 text-xs font-bold text-ink-950' : 'rounded-full border border-white/10 px-4 py-2 text-xs font-semibold text-white/60 hover:bg-white/5'}>{item.label}</button>)}
@@ -269,10 +285,20 @@ export default function Admin() {
             <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <Metric title="Visiteurs uniques" value={values.visits} hint="Un visiteur compté une fois par jour" icon={Eye} />
               <Metric title="Installations PWA" value={values.installs} hint="Première installation par appareil" icon={Download} />
-              <Metric title="Commandes envoyées" value={values.orders} hint="Clics de commande WhatsApp enregistrés" icon={ShoppingBag} />
+              <Metric title="Commandes envoyées" value={values.orders} hint="Clics de commande WhatsApp enregistrés" icon={ShoppingBag} onClick={() => openTab('commandes')} />
             </section>}
 
-          <section className="glass rounded-2xl p-5 space-y-4">
+          <section className="grid gap-3 lg:grid-cols-2">
+            <article className="glass rounded-2xl p-5">
+              <div className="flex items-center gap-2 text-emerald-300"><Activity className="h-5 w-5" /><h2 className="font-bold text-white">État des données</h2></div>
+              <p className="mt-4 text-sm font-semibold">{rows ? 'Connexion Supabase active' : 'En attente de données'}</p>
+              <p className="mt-2 text-sm leading-6 text-white/50">Les statistiques commencent à compter après activation du suivi. Les périodes sont calculées selon le fuseau Africa/Brazzaville.</p>
+              {updatedAt && <p className="mt-3 text-xs text-white/35">Dernière actualisation : {updatedAt.toLocaleTimeString('fr-FR')}</p>}
+            </article>
+          </section>
+          </>}
+
+          {tab === 'commandes' && <section className="glass rounded-2xl p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div><h2 className="font-display text-xl font-bold">Commandes WhatsApp</h2><p className="mt-1 text-sm text-white/45">Demandes enregistrées avant ouverture de WhatsApp · actualisation en direct</p></div>
               <button onClick={() => void loadOrders()} disabled={ordersLoading} className={button}><RefreshCw className="h-4 w-4"/> Actualiser</button>
@@ -287,23 +313,15 @@ export default function Admin() {
                   <button onClick={() => void updateOrder(order.id, { payment_status: order.payment_status === 'paid' ? 'unpaid' : 'paid' })} className={order.payment_status === 'paid' ? 'rounded-lg bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-300' : 'rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-white/65'}>{order.payment_status === 'paid' ? 'Paiement reçu' : 'Marquer comme payé'}</button>
                 </div>
               </article>)}</div>}
-          </section>
+          </section>}
 
-          <AdminCatalog />
+          {(tab === 'plats' || tab === 'produits') && <AdminCatalog key={tab} view={tab} />}
 
-          <section className="grid gap-3 lg:grid-cols-2">
-            <article className="glass rounded-2xl p-5">
-              <div className="flex items-center gap-2 text-emerald-300"><TrendingUp className="h-5 w-5" /><h2 className="font-bold text-white">Chiffre d'affaires</h2></div>
-              <p className="mt-4 font-display text-2xl font-extrabold">{money(paidDeliveredRevenue)}</p>
-              <p className="mt-2 text-sm leading-6 text-white/50">Somme des commandes marquées livrées et payées manuellement. Les clics WhatsApp ne sont jamais comptés comme ventes encaissées.</p>
-            </article>
-            <article className="glass rounded-2xl p-5">
-              <div className="flex items-center gap-2 text-emerald-300"><Activity className="h-5 w-5" /><h2 className="font-bold text-white">État des données</h2></div>
-              <p className="mt-4 text-sm font-semibold">{rows ? 'Connexion Supabase active' : 'En attente de données'}</p>
-              <p className="mt-2 text-sm leading-6 text-white/50">Les statistiques commencent à compter après activation du suivi. Les périodes sont calculées selon le fuseau Africa/Brazzaville.</p>
-              {updatedAt && <p className="mt-3 text-xs text-white/35">Dernière actualisation : {updatedAt.toLocaleTimeString('fr-FR')}</p>}
-            </article>
-          </section>
+          <nav aria-label="Catégories du tableau de bord" className="fixed inset-x-0 bottom-0 z-50 border-t border-white/15 bg-ink-950" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+            <div className="mx-auto grid max-w-xl grid-cols-4 gap-1 px-2 py-2">
+              {TABS.map(({ id, label, icon: Icon }) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => openTab(id)} className={'flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-semibold ' + (tab === id ? 'bg-gradient-to-r from-emerald-700 to-orange-600 text-white' : 'text-white/65')}><Icon className="h-5 w-5" />{label}</button>)}
+            </div>
+          </nav>
         </>
       }
       <footer className="border-t border-white/10 pt-4 text-xs text-white/30">YA BISO DAMAGE · Administration confidentielle</footer>
