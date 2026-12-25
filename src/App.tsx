@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Admin from '@/components/Admin';
+import { isRecoveryLink } from '@/lib/stats';
 import { CartProvider } from '@/context/CartContext';
 import Navbar from '@/components/Navbar';
 import Marquee from '@/components/Marquee';
@@ -11,17 +12,18 @@ import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
 
 export default function App() {
-  const [hash, setHash] = useState(() => window.location.hash);
+  const [hash, setHash] = useState(() => (isRecoveryLink ? '#admin' : window.location.hash));
   useEffect(() => {
     const update = () => {
+      // Ignore l'effacement du fragment par Supabase après un lien de récupération.
+      if (isRecoveryLink && !window.location.hash) return;
       setHash(window.location.hash);
       if (window.location.hash === '#admin') window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', update);
     return () => window.removeEventListener('hashchange', update);
   }, []);
-  const recoveryLink = window.location.hash.includes('type=recovery') || window.location.hash.includes('access_token=');
-  if (hash === '#admin' || recoveryLink) return <Admin />;
+  if (hash === '#admin') return <Admin />;
 
   return (
     <CartProvider>
