@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Activity, Download, Eye, LogOut, Mail, RefreshCw, ShieldCheck, ShoppingBag, TrendingUp, Lock } from 'lucide-react';
-import { supabase } from '@/lib/stats';
+import { isRecoveryLink, supabase } from '@/lib/stats';
 
 type StatRow = { kind: 'order' | 'visit' | 'install'; jour: number; semaine: number; mois: number; annee: number };
 type Period = 'jour' | 'semaine' | 'mois' | 'annee';
@@ -37,11 +37,11 @@ function Metric({ title, value, hint, icon: Icon }: { title: string; value: numb
 export default function Admin() {
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [email, setEmail] = useState(OWNER_EMAIL);
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
   const [resetRequested, setResetRequested] = useState(false);
-  const [recoveryMode, setRecoveryMode] = useState(() => window.location.hash.includes('type=recovery'));
+  const [recoveryMode, setRecoveryMode] = useState(isRecoveryLink);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [rows, setRows] = useState<StatRow[] | null>(null);
@@ -203,7 +203,7 @@ export default function Admin() {
     setSuccess('Mot de passe mis à jour. Tu peux maintenant accéder à ton tableau de bord.');
   };
 
-  const signOut = async () => { await supabase?.auth.signOut(); setRows(null); setPassword(''); };
+  const signOut = async () => { await supabase?.auth.signOut(); setRows(null); setEmail(''); setPassword(''); };
 
   const paidDeliveredRevenue = useMemo(() => orders.filter((o) => o.status === 'delivered' && o.payment_status === 'paid').reduce((sum, o) => sum + o.subtotal_xaf, 0), [orders]);
   const values = useMemo(() => {
@@ -246,7 +246,7 @@ export default function Admin() {
           <form onSubmit={(event) => void signIn(event)} className="mt-5 space-y-3">
             <label className="block space-y-2 text-xs font-semibold text-white/60">
               Adresse e-mail
-              <span className="relative block"><Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" /><input className={field + ' pl-10'} type="email" autoComplete="username" placeholder="Ton adresse e-mail" value={email} onChange={(event) => setEmail(event.target.value)} required /></span>
+              <span className="relative block"><Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" /><input className={field + ' pl-10'} type="email" autoComplete="off" placeholder="Ton adresse e-mail" value={email} onChange={(event) => setEmail(event.target.value)} required /></span>
             </label>
             <label className="block space-y-2 text-xs font-semibold text-white/60">
               Mot de passe
@@ -255,7 +255,6 @@ export default function Admin() {
             <button className={button + ' w-full'} type="submit" disabled={!supabase || authLoading}>{authLoading ? 'Connexion…' : 'Se connecter'}</button>
           </form>
           <button type="button" onClick={() => void requestPasswordReset()} disabled={!supabase || authLoading || resetRequested} className="mt-4 w-full text-center text-sm font-semibold text-emerald-300 hover:text-emerald-200 disabled:opacity-50">{resetRequested ? 'Lien de récupération envoyé' : 'Mot de passe oublié ?'}</button>
-          <p className="mt-4 text-center text-xs leading-5 text-white/40">Accès réservé à {OWNER_EMAIL}. Toute autre adresse est refusée.</p>
         </section> :
         <>
           <section className="flex flex-wrap items-center justify-between gap-3">
