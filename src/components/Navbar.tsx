@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Download, Share, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { install } from '@/pwa';
 
 const LINKS = [
   { label: 'Menu', href: '#menu' },
@@ -46,6 +47,7 @@ export default function Navbar() {
       setShowInstallHelp(false);
     };
 
+    if (install.prompt) setInstallPrompt(install.prompt as InstallPromptEvent);
     window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
     window.addEventListener('appinstalled', onAppInstalled);
 
@@ -59,6 +61,7 @@ export default function Navbar() {
 
   const handleInstall = async () => {
     if (installPrompt) {
+      install.prompt = null;
       await installPrompt.prompt();
       const choice = await installPrompt.userChoice;
       if (choice.outcome === 'accepted') setIsInstalled(true);
