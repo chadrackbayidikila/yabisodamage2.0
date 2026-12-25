@@ -6,6 +6,7 @@ export type Product = {
   image: string;
   category: CategoryId;
   badge?: string;
+  partner?: string;
 };
 
 export type CategoryId = 'pizzas' | 'yaourts' | 'plats' | 'boissons' | 'patisserie';
@@ -25,6 +26,8 @@ export const CATEGORIES: { id: 'all' | CategoryId; label: string }[] = [
   { id: 'patisserie', label: 'Pâtisserie' },
 ];
 
+const CANDY = 'Les gourmandises de Candy';
+
 export const PRODUCTS: Product[] = [
   {
     id: 1,
@@ -34,6 +37,7 @@ export const PRODUCTS: Product[] = [
     image:
       'https://images.pexels.com/photos/6223177/pexels-photo-6223177.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     category: 'pizzas',
+    partner: CANDY,
     badge: 'Best-seller',
   },
   {
@@ -44,6 +48,7 @@ export const PRODUCTS: Product[] = [
     image:
       'https://images.pexels.com/photos/5175516/pexels-photo-5175516.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     category: 'pizzas',
+    partner: CANDY,
   },
   {
     id: 3,
@@ -53,6 +58,7 @@ export const PRODUCTS: Product[] = [
     image:
       'https://images.pexels.com/photos/11710526/pexels-photo-11710526.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     category: 'pizzas',
+    partner: CANDY,
   },
   {
     id: 4,
@@ -62,6 +68,7 @@ export const PRODUCTS: Product[] = [
     image:
       'https://images.pexels.com/photos/5639961/pexels-photo-5639961.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     category: 'pizzas',
+    partner: CANDY,
   },
   {
     id: 5,
@@ -207,6 +214,7 @@ export const PRODUCTS: Product[] = [
     price: 5000,
     image: 'https://images.unsplash.com/photo-1545696563-af8f6ec2295a?auto=format&fit=crop&w=1200&q=85',
     category: 'patisserie',
+    partner: CANDY,
     badge: 'Sur commande',
   },
   {
@@ -216,6 +224,7 @@ export const PRODUCTS: Product[] = [
     price: 500,
     image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=85',
     category: 'patisserie',
+    partner: CANDY,
   },
   {
     id: 22,
@@ -224,6 +233,7 @@ export const PRODUCTS: Product[] = [
     price: 500,
     image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=1200&q=85',
     category: 'patisserie',
+    partner: CANDY,
   },
   {
     id: 23,
@@ -232,6 +242,7 @@ export const PRODUCTS: Product[] = [
     price: 500,
     image: 'https://static.wixstatic.com/media/446aef_c197532ed1404867847efb53fbfd2da8~mv2.jpg/v1/fill/w_980%2Ch_1307%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/446aef_c197532ed1404867847efb53fbfd2da8~mv2.jpg',
     category: 'patisserie',
+    partner: CANDY,
   },
   {
     id: 24,
@@ -240,6 +251,7 @@ export const PRODUCTS: Product[] = [
     price: 3000,
     image: 'https://fr-chatelaine.mblycdn.com/uploads/frch/2024/12/Buche-noel-chocolat_800.jpg',
     category: 'patisserie',
+    partner: CANDY,
   },
   {
     id: 25,
@@ -248,6 +260,7 @@ export const PRODUCTS: Product[] = [
     price: 1000,
     image: 'https://images.unsplash.com/photo-1618411640018-972400a01458?auto=format&fit=crop&w=1200&q=85',
     category: 'patisserie',
+    partner: CANDY,
   },
   {
     id: 26,
@@ -256,6 +269,7 @@ export const PRODUCTS: Product[] = [
     price: 150,
     image: 'https://images.unsplash.com/photo-1560008581-09826d1de69e?auto=format&fit=crop&w=1200&q=85',
     category: 'patisserie',
+    partner: CANDY,
   },
   {
     id: 27,
@@ -264,6 +278,7 @@ export const PRODUCTS: Product[] = [
     price: 1000,
     image: 'https://uploads.lebonbon.fr/source/2025/april/2076398/shutterstock-2478652623_2_1200.jpg',
     category: 'patisserie',
+    partner: CANDY,
   },
   {
     id: 28,
@@ -272,6 +287,7 @@ export const PRODUCTS: Product[] = [
     price: 1000,
     image: 'https://images.unsplash.com/photo-1552302094-91d111d7aad0?auto=format&fit=crop&fm=jpg&q=85&w=1200',
     category: 'patisserie',
+    partner: CANDY,
   },
   {
     id: 29,
@@ -280,6 +296,7 @@ export const PRODUCTS: Product[] = [
     price: 1000,
     image: 'https://static.showit.co/400/luquD2gMQ2SIghSd2G2jbg/242160/french-madeleines-french-vanilla-photography.jpg',
     category: 'patisserie',
+    partner: CANDY,
   },
   {
     id: 30,
@@ -288,6 +305,7 @@ export const PRODUCTS: Product[] = [
     price: 2250,
     image: 'https://uploads.lebonbon.fr/source/2025/april/2076398/shutterstock-2478652623_2_1200.jpg',
     category: 'patisserie',
+    partner: CANDY,
     badge: 'En gros',
   },
   {
@@ -297,6 +315,7 @@ export const PRODUCTS: Product[] = [
     price: 5000,
     image: 'https://images.pexels.com/photos/4916688/pexels-photo-4916688.jpeg?auto=compress&cs=tinysrgb&w=1200',
     category: 'patisserie',
+    partner: CANDY,
     badge: 'En gros',
   },
 ];
