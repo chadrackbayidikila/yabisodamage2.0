@@ -92,6 +92,9 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
           </span>
         </div>
         <p className="mt-2 text-sm leading-relaxed text-white/55">{product.description}</p>
+        {product.partner && (
+          <p className="mt-2 text-xs font-semibold text-brand-gold">Partenaire : {product.partner}</p>
+        )}
 
         <motion.button
           whileTap={{ scale: 0.94 }}
