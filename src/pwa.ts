@@ -6,3 +6,11 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     });
   });
 }
+
+// L'évènement peut arriver pendant l'écran de bienvenue : on le garde pour le bouton.
+export const install: { prompt: Event | null } = { prompt: null };
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  install.prompt = event;
+});
+window.addEventListener('appinstalled', () => { install.prompt = null; });
