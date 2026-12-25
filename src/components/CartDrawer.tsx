@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { supabase, track } from '@/lib/stats';
 import { useCart } from '@/context/CartContext';
+import { fetchUnavailable } from '@/lib/availability';
 import {
   QUARTIERS,
   PAYMENT_METHODS,
@@ -98,6 +99,14 @@ export default function CartDrawer() {
     setError('');
     if (submitting) return;
     setSubmitting(true);
+
+    const unavailable = await fetchUnavailable();
+    const blocked = lines.filter((l) => unavailable?.has(l.product.id));
+    if (blocked.length > 0) {
+      setSubmitting(false);
+      setError(`Indisponible pour le moment : ${blocked.map((l) => l.product.name).join(', ')}. Retirez ${blocked.length > 1 ? 'ces produits' : 'ce produit'} du panier pour commander.`);
+      return;
+    }
 
     const rows = lines.map(
       (l, i) => `${i + 1}. ${l.product.name} x${l.qty} — ${formatFCFA(l.product.price * l.qty)}`,
