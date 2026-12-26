@@ -430,9 +430,8 @@ export default function CartDrawer() {
                       </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="border-t border-white/8 px-6 py-5 space-y-4 bg-ink-950/60">
+                <div className="-mx-6 -mb-5 border-t border-white/8 px-6 py-5 space-y-4 bg-ink-950/60">
                   <div className="space-y-1.5 text-sm">
                     <div className="flex justify-between text-white/60">
                       <span>Sous-total</span>
@@ -502,6 +501,7 @@ export default function CartDrawer() {
                       Réinitialiser le formulaire
                     </button>
                   </div>
+                </div>
                 </div>
               </>
             )}
