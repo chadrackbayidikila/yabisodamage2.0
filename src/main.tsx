@@ -1,5 +1,6 @@
 import './pwa';
 import { startTracking } from './lib/stats';
+import { preloadProductImages } from './lib/preload';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
@@ -28,6 +29,7 @@ startTracking();
 
 const root = createRoot(document.getElementById('root')!);
 root.render(<Welcome />);
+preloadProductImages();
 window.setTimeout(() => {
   root.render(<StrictMode><App /></StrictMode>);
 }, 5000);
