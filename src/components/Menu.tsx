@@ -8,6 +8,8 @@ import { PRODUCTS, CATEGORIES, formatFCFA, type Product } from '@/data/products'
 import { PRODUCT_IMAGE_SOURCES } from '@/data/product-images.generated';
 
 function getProductImageSources(product: Product) {
+  if (product.srcSet) return { src: product.image, srcSet: product.srcSet };
+
   const localSource = PRODUCT_IMAGE_SOURCES[product.id];
   if (localSource) return localSource;
 
