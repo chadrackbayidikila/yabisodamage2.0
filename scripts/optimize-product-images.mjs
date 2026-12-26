@@ -9,7 +9,7 @@ const outputDir = path.join(root, 'public/images/products');
 const generatedPath = path.join(root, 'src/data/product-images.generated.ts');
 
 const source = await readFile(productsPath, 'utf8');
-const products = [...source.matchAll(/id:\s*(\d+),[\s\S]{0,900}?image:\s*(['"])(https?:\/\/[^'"]+)\2/g)]
+const products = [...source.matchAll(/\bid:\s*(\d+),(?:(?!\bid:)[\s\S]){0,900}?image:\s*(['"])(https?:\/\/[^'"]+)\2/g)]
   .map((match) => ({ id: Number(match[1]), url: match[3] }));
 
 await mkdir(outputDir, { recursive: true });
