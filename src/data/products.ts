@@ -7,6 +7,7 @@ export type Product = {
   category: CategoryId;
   badge?: string;
   partner?: string;
+  srcSet?: string;
 };
 
 export type CategoryId = 'pizzas' | 'yaourts' | 'plats' | 'boissons' | 'patisserie';
@@ -103,8 +104,8 @@ export const PRODUCTS: Product[] = [
     name: 'Riz viande',
     description: 'Riz parfumé accompagné de viande tendre et assaisonnée',
     price: 2599,
-    image:
-      'https://images.pexels.com/photos/18805640/pexels-photo-18805640.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    image: '/images/riz-viande-800.webp',
+    srcSet: '/images/riz-viande-480.webp 480w, /images/riz-viande-800.webp 800w',
     category: 'plats',
   },
   {
@@ -112,8 +113,8 @@ export const PRODUCTS: Product[] = [
     name: 'Couscous viande',
     description: 'Couscous moelleux, viande savoureuse et légumes fondants',
     price: 3099,
-    image:
-      'https://images.pexels.com/photos/1618952/pexels-photo-1618952.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    image: '/images/couscous-viande-800.webp',
+    srcSet: '/images/couscous-viande-480.webp 480w, /images/couscous-viande-800.webp 800w',
     category: 'plats',
   },
   {
@@ -121,27 +122,27 @@ export const PRODUCTS: Product[] = [
     name: 'Banane viande',
     description: 'Bananes plantain dorées et viande généreusement assaisonnée',
     price: 3099,
-    image:
-      'https://images.pexels.com/photos/27556985/pexels-photo-27556985.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    image: '/images/banane-viande-800.webp',
+    srcSet: '/images/banane-viande-480.webp 480w, /images/banane-viande-800.webp 800w',
     category: 'plats',
     badge: 'Spécialité',
   },
   {
     id: 11,
     name: 'Atiéké – petite portion',
-    description: 'Atiéké frais servi avec une portion généreuse de viande',
+    description: 'Atiéké frais servi avec une portion généreuse de poulet',
     price: 2599,
-    image:
-      'https://images.pexels.com/photos/13994299/pexels-photo-13994299.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    image: '/images/atieke-petite-800.webp',
+    srcSet: '/images/atieke-petite-480.webp 480w, /images/atieke-petite-800.webp 800w',
     category: 'plats',
   },
   {
     id: 12,
     name: 'Atiéké – grande portion',
-    description: 'Grande portion d’atiéké frais et viande savoureuse',
+    description: 'Grande portion d’atiéké frais et poulet savoureux',
     price: 3099,
-    image:
-      'https://images.pexels.com/photos/40262791/pexels-photo-40262791.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    image: '/images/atieke-grande-800.webp',
+    srcSet: '/images/atieke-grande-480.webp 480w, /images/atieke-grande-800.webp 800w',
     category: 'plats',
   },
   {
