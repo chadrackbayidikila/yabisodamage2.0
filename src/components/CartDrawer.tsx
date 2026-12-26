@@ -48,6 +48,7 @@ export default function CartDrawer() {
   const [payment, setPayment] = useState('');
   const [geo, setGeo] = useState<GeoState>({ status: 'idle' });
   const [error, setError] = useState('');
+  const [whatsappFallback, setWhatsappFallback] = useState('');
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
 
   useEffect(() => {
@@ -157,8 +158,13 @@ export default function CartDrawer() {
     }
 
     track('order');
-    // Même onglet : Safari bloque window.open après une attente réseau.
-    window.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    // Sur téléphone, whatsapp:// ouvre l'application sans la page intermédiaire de wa.me.
+    const text = encodeURIComponent(message);
+    const webLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
+    setWhatsappFallback(webLink);
+    window.location.href = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+      ? `whatsapp://send?phone=${WHATSAPP_NUMBER}&text=${text}`
+      : webLink;
     setSubmitting(false);
   };
 
@@ -486,6 +492,12 @@ export default function CartDrawer() {
                     <Send className="w-5 h-5" />
                     {!isOnline ? 'Commande indisponible hors connexion' : submitting ? 'Enregistrement de la commande…' : 'Envoyer ma commande sur WhatsApp'}
                   </motion.button>
+
+                  {whatsappFallback && (
+                    <a href={whatsappFallback} className="block text-center text-xs text-white/60 underline underline-offset-2">
+                      WhatsApp ne s’est pas ouvert ? Touchez ici
+                    </a>
+                  )}
 
                   <div className="flex items-center justify-between text-xs">
                     <button
