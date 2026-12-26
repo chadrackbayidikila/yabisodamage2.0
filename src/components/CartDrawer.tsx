@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { supabase, track } from '@/lib/stats';
 import { useCart } from '@/context/CartContext';
-import { fetchUnavailable } from '@/lib/availability';
+import { useUnavailable } from '@/lib/availability';
 import {
   QUARTIERS,
   PAYMENT_METHODS,
@@ -43,12 +43,12 @@ export default function CartDrawer() {
   const delivery = getDeliveryInfo(lines.map((line) => line.product));
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const unavailable = useUnavailable();
+  const lastSent = useRef(0);
   const [quartier, setQuartier] = useState('');
   const [payment, setPayment] = useState('');
   const [geo, setGeo] = useState<GeoState>({ status: 'idle' });
   const [error, setError] = useState('');
-  const [whatsappFallback, setWhatsappFallback] = useState('');
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
 
   useEffect(() => {
@@ -86,34 +86,13 @@ export default function CartDrawer() {
     );
   };
 
-  const submit = async () => {
-    if (!navigator.onLine) {
-      setIsOnline(false);
-      setError('Connexion Internet requise pour envoyer votre commande. Votre panier est conservé : reconnectez-vous puis réessayez.');
-      return;
-    }
-    if (lines.length === 0) return;
-    if (!name.trim() || !phone.trim() || !quartier || !payment) {
-      setError('Merci de renseigner votre nom, votre téléphone, votre quartier et le mode de paiement.');
-      return;
-    }
-    setError('');
-    if (submitting) return;
-    setSubmitting(true);
-
-    const unavailable = await fetchUnavailable();
-    const blocked = lines.filter((l) => unavailable?.has(l.product.id));
-    if (blocked.length > 0) {
-      setSubmitting(false);
-      setError(`Indisponible pour le moment : ${blocked.map((l) => l.product.name).join(', ')}. Retirez ${blocked.length > 1 ? 'ces produits' : 'ce produit'} du panier pour commander.`);
-      return;
-    }
-
+  // Préparé à l'avance : le lien doit s'ouvrir dès le toucher, sans attente.
+  const buildMessage = () => {
     const rows = lines.map(
       (l, i) => `${i + 1}. ${l.product.name} x${l.qty} — ${formatFCFA(l.product.price * l.qty)}`,
     );
 
-    const message = [
+    return [
       '🛵 *NOUVELLE COMMANDE — YA BISO DAMAGE* 🍕',
       '',
       '🧾 *Récapitulatif de la commande :*',
@@ -132,7 +111,10 @@ export default function CartDrawer() {
     ]
       .filter(Boolean)
       .join('\n');
+  };
+  const whatsappLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildMessage())}`;
 
+  const saveOrder = async () => {
     try {
       const { error: orderError } = await supabase!
         .from('order_requests')
@@ -150,22 +132,33 @@ export default function CartDrawer() {
           source: 'whatsapp',
         });
       if (orderError) throw orderError;
+      track('order');
     } catch (err) {
       console.error('YA BISO order registration:', err);
-      setSubmitting(false);
-      setError("Impossible d'enregistrer la commande. Vérifie ta connexion et réessaie ; WhatsApp n'a pas encore été ouvert.");
+      setError('La commande n’a pas pu être enregistrée. Envoyez bien le message sur WhatsApp.');
+    }
+  };
+
+  const submit = (event: MouseEvent<HTMLAnchorElement>) => {
+    const blocked = lines.filter((l) => unavailable.has(l.product.id));
+    let problem = '';
+    if (!navigator.onLine) {
+      setIsOnline(false);
+      problem = 'Connexion Internet requise pour envoyer votre commande. Votre panier est conservé : reconnectez-vous puis réessayez.';
+    } else if (!name.trim() || !phone.trim() || !quartier || !payment) {
+      problem = 'Merci de renseigner votre nom, votre téléphone, votre quartier et le mode de paiement.';
+    } else if (blocked.length > 0) {
+      problem = `Indisponible pour le moment : ${blocked.map((l) => l.product.name).join(', ')}. Retirez ${blocked.length > 1 ? 'ces produits' : 'ce produit'} du panier pour commander.`;
+    }
+    setError(problem);
+    if (problem || lines.length === 0) {
+      event.preventDefault();
       return;
     }
-
-    track('order');
-    // Sur téléphone, whatsapp:// ouvre l'application sans la page intermédiaire de wa.me.
-    const text = encodeURIComponent(message);
-    const webLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
-    setWhatsappFallback(webLink);
-    window.location.href = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
-      ? `whatsapp://send?phone=${WHATSAPP_NUMBER}&text=${text}`
-      : webLink;
-    setSubmitting(false);
+    // Évite d'enregistrer deux fois la commande en cas de double toucher.
+    if (Date.now() - lastSent.current < 5000) return;
+    lastSent.current = Date.now();
+    void saveOrder();
   };
 
   const resetForm = () => {
@@ -482,22 +475,18 @@ export default function CartDrawer() {
                     </p>
                   )}
 
-                  <motion.button
-                    whileHover={isOnline ? { scale: 1.02 } : undefined}
+                  <motion.a
+                    href={whatsappLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     whileTap={isOnline ? { scale: 0.97 } : undefined}
                     onClick={submit}
-                    disabled={!isOnline || submitting}
-                    className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-brand-green via-emerald-600 to-brand-orange bg-[length:200%_auto] px-6 py-4 font-display text-sm font-bold text-white shadow-xl shadow-brand-green/30 transition-[background-position] duration-500 hover:bg-right disabled:cursor-not-allowed disabled:opacity-50"
+                    aria-disabled={!isOnline}
+                    className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-brand-green via-emerald-600 to-brand-orange bg-[length:200%_auto] px-6 py-4 font-display text-sm font-bold text-white shadow-xl shadow-brand-green/30 aria-disabled:opacity-50"
                   >
                     <Send className="w-5 h-5" />
-                    {!isOnline ? 'Commande indisponible hors connexion' : submitting ? 'Enregistrement de la commande…' : 'Envoyer ma commande sur WhatsApp'}
-                  </motion.button>
-
-                  {whatsappFallback && (
-                    <a href={whatsappFallback} className="block text-center text-xs text-white/60 underline underline-offset-2">
-                      WhatsApp ne s’est pas ouvert ? Touchez ici
-                    </a>
-                  )}
+                    {!isOnline ? 'Commande indisponible hors connexion' : 'Envoyer ma commande sur WhatsApp'}
+                  </motion.a>
 
                   <div className="flex items-center justify-between text-xs">
                     <button
