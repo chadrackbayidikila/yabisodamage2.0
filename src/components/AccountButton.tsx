@@ -1,0 +1,92 @@
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
+import { User, X } from 'lucide-react';
+import { accountClient, loginEmail, type ReferralStats } from '@/lib/account';
+import { formatFCFA } from '@/data/products';
+
+type Account = { name: string; code: string; stats: ReferralStats };
+const FIELDS = [['name', 'Nom complet'], ['phone', 'Numéro de téléphone'], ['neighborhood', 'Quartier'], ['city', 'Ville'], ['country', 'Pays'], ['password', 'Mot de passe (8 caractères minimum)']] as const;
+
+export default function AccountButton() {
+  const [open, setOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [account, setAccount] = useState<Account | null>(null);
+  const [form, setForm] = useState<Record<string, string>>({ city: 'Brazzaville', country: 'Congo' });
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+
+  const load = async () => {
+    const { data } = await accountClient!.rpc('my_account');
+    setAccount((data as Account | null) ?? null);
+  };
+  const show = () => { setOpen(true); setMessage(''); if (accountClient) void load(); };
+
+  const submit = async () => {
+    if (!accountClient || busy) return;
+    setBusy(true); setMessage('');
+    if (creating) {
+      const { data, error } = await accountClient.functions.invoke('register-client', { body: { ...form, consent } });
+      if (error || data?.error) { setMessage(data?.error ?? 'Inscription impossible. Vérifiez votre connexion.'); setBusy(false); return; }
+    }
+    const { error } = await accountClient.auth.signInWithPassword({ email: loginEmail(form.phone ?? ''), password: form.password ?? '' });
+    if (error) setMessage('Numéro ou mot de passe incorrect.');
+    else { await load(); setForm({ city: 'Brazzaville', country: 'Congo' }); }
+    setBusy(false);
+  };
+
+  const withdraw = async () => {
+    setBusy(true);
+    const { error } = await accountClient!.rpc('request_withdrawal');
+    setMessage(error ? error.message : 'Demande de retrait envoyée.');
+    await load(); setBusy(false);
+  };
+
+  const share = async (code: string) => {
+    const text = `Commandez sur YA BISO DAMAGE avec mon ID de parrainage ${code} : https://yabisodamage.pages.dev`;
+    try {
+      if (navigator.share) await navigator.share({ text });
+      else { await navigator.clipboard.writeText(text); setMessage('Message copié.'); }
+    } catch { /* partage annulé */ }
+  };
+
+  const main = 'w-full rounded-xl bg-gradient-to-r from-brand-green to-brand-orange px-4 py-3 text-sm font-bold text-white disabled:opacity-50';
+
+  return <>
+    <button type="button" onClick={show} aria-label="Mon compte" className="flex items-center rounded-full glass p-2.5 text-brand-gold"><User className="w-5 h-5" /></button>
+    {open && createPortal(<div className="fixed inset-0 z-[60] overflow-y-auto bg-ink-950 px-5 py-6 text-white">
+      <div className="mx-auto max-w-md space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-xl font-extrabold">Compte partenaire</h2>
+          <button type="button" onClick={() => setOpen(false)} aria-label="Fermer" className="rounded-xl glass p-2"><X className="w-5 h-5" /></button>
+        </div>
+        {account ? <>
+          <p className="text-white/60">Bonjour {account.name}</p>
+          <div className="glass rounded-2xl p-5">
+            <p className="text-xs text-white/50">Votre ID de parrainage</p>
+            <p className="my-2 text-3xl font-extrabold text-brand-gold">{account.code}</p>
+            <button type="button" className={main} onClick={() => void share(account.code)}>Partager mon ID</button>
+          </div>
+          <div className="glass rounded-2xl p-5 space-y-2 text-sm">
+            <p className="text-white/50">Solde disponible</p>
+            <p className="text-3xl font-extrabold">{formatFCFA(account.stats.balance)}</p>
+            <p>Total gagné : {formatFCFA(account.stats.earned)} ({account.stats.dishes} plats)</p>
+            <p>Filleuls : {account.stats.referred}</p>
+            <p>Retrait en attente : {formatFCFA(account.stats.pending)} · Déjà payé : {formatFCFA(account.stats.paid)}</p>
+            <button type="button" className={main} disabled={busy || account.stats.balance < 2000 || account.stats.pending > 0} onClick={() => void withdraw()}>Demander un retrait (dès 2 000 FCFA)</button>
+          </div>
+          <p className="text-xs text-white/50">200 FCFA par plat de la catégorie Plats & Grillades, crédités quand la commande est livrée et payée.</p>
+          <button type="button" className="text-sm underline text-white/60" onClick={() => void accountClient!.auth.signOut().then(() => setAccount(null))}>Se déconnecter</button>
+        </> : <>
+          <p className="text-sm text-white/60">Gagnez 200 FCFA par plat commandé par vos filleuls.</p>
+          {FIELDS.filter(([id]) => creating || id === 'phone' || id === 'password').map(([id, label]) =>
+            <input key={id} aria-label={label} placeholder={label} type={id === 'password' ? 'password' : id === 'phone' ? 'tel' : 'text'} value={form[id] ?? ''} onChange={(e) => setForm({ ...form, [id]: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-base" />)}
+          {creating && <label className="flex gap-2 text-xs text-white/60"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />J’accepte que YA BISO DAMAGE enregistre ces informations pour gérer mon compte et mes paiements.</label>}
+          <button type="button" className={main} disabled={busy} onClick={() => void submit()}>{busy ? 'Patientez…' : creating ? 'Créer mon compte' : 'Me connecter'}</button>
+          <button type="button" className="w-full text-sm underline text-white/70" onClick={() => { setCreating(!creating); setMessage(''); }}>{creating ? 'J’ai déjà un compte' : 'Créer un compte'}</button>
+        </>}
+        {message && <p role="status" className="text-sm text-amber-300">{message}</p>}
+      </div>
+    </div>, document.body)}
+  </>;
+}
