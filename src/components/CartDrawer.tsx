@@ -45,6 +45,12 @@ export default function CartDrawer() {
   const [phone, setPhone] = useState('');
   const unavailable = useUnavailable();
   const lastSent = useRef(0);
+  const [referral, setReferral] = useState(() => { try { return localStorage.getItem('yb-ref') ?? ''; } catch { return ''; } });
+  const changeReferral = (value: string) => {
+    const code = value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+    setReferral(code);
+    try { localStorage.setItem('yb-ref', code); } catch { /* stockage indisponible */ }
+  };
   const [quartier, setQuartier] = useState('');
   const [payment, setPayment] = useState('');
   const [geo, setGeo] = useState<GeoState>({ status: 'idle' });
@@ -130,6 +136,7 @@ export default function CartDrawer() {
           status: 'received',
           payment_status: 'unpaid',
           source: 'whatsapp',
+          referral_code: referral || null,
         });
       if (orderError) throw orderError;
       track('order');
@@ -393,6 +400,11 @@ export default function CartDrawer() {
                           {geo.message}
                         </p>
                       )}
+                    </div>
+
+                    <div>
+                      <label htmlFor="referral" className="text-xs font-semibold uppercase tracking-wider text-white/60">ID de parrainage (facultatif)</label>
+                      <input id="referral" value={referral} onChange={(e) => changeReferral(e.target.value)} placeholder="Ex : YB1A2B3C" className="mt-2 w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-base text-white placeholder:text-white/30" />
                     </div>
 
                     <div>
