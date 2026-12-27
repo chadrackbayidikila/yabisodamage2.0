@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Activity, Download, Eye, LogOut, Mail, RefreshCw, ShieldCheck, ShoppingBag, TrendingUp, Lock, Star, Package } from 'lucide-react';
+import { Activity, Download, Eye, LogOut, Mail, RefreshCw, ShieldCheck, ShoppingBag, TrendingUp, Lock, Star, Package, Users } from 'lucide-react';
 import { isRecoveryLink, supabase } from '@/lib/stats';
 import AdminCatalog from '@/components/AdminCatalog';
+import AdminReferrals from '@/components/AdminReferrals';
 
 type StatRow = { kind: 'order' | 'visit' | 'install'; jour: number; semaine: number; mois: number; annee: number };
 type Period = 'jour' | 'semaine' | 'mois' | 'annee';
@@ -35,12 +36,13 @@ function Metric({ title, value, hint, icon: Icon, onClick }: { title: string; va
   </article>;
 }
 
-type Tab = 'accueil' | 'commandes' | 'plats' | 'produits';
+type Tab = 'accueil' | 'commandes' | 'plats' | 'produits' | 'parrains';
 const TABS: { id: Tab; label: string; icon: typeof Eye }[] = [
   { id: 'accueil', label: 'Accueil', icon: TrendingUp },
   { id: 'commandes', label: 'Commandes', icon: ShoppingBag },
   { id: 'plats', label: 'Meilleurs plats', icon: Star },
   { id: 'produits', label: 'Produits', icon: Package },
+  { id: 'parrains', label: 'Parrains', icon: Users },
 ];
 
 export default function Admin() {
@@ -315,10 +317,12 @@ export default function Admin() {
               </article>)}</div>}
           </section>}
 
+          {tab === 'parrains' && <AdminReferrals />}
+
           {(tab === 'plats' || tab === 'produits') && <AdminCatalog key={tab} view={tab} />}
 
           <nav aria-label="Catégories du tableau de bord" className="fixed inset-x-0 bottom-0 z-50 border-t border-white/15 bg-ink-950" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
-            <div className="mx-auto grid max-w-xl grid-cols-4 gap-1 px-2 py-2">
+            <div className="mx-auto grid max-w-xl grid-cols-5 gap-1 px-2 py-2">
               {TABS.map(({ id, label, icon: Icon }) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => openTab(id)} className={'flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-semibold ' + (tab === id ? 'bg-gradient-to-r from-emerald-700 to-orange-600 text-white' : 'text-white/65')}><Icon className="h-5 w-5" />{label}</button>)}
             </div>
           </nav>
