@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Download, Share, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { install } from '@/pwa';
+import AccountButton from '@/components/AccountButton';
 
 const LINKS = [
   { label: 'Menu', href: '#menu' },
@@ -126,6 +127,8 @@ export default function Navbar() {
                   <span className="whitespace-nowrap">Installer l’application</span>
                 </motion.button>
               )}
+
+              <AccountButton />
 
               <motion.button
                 whileTap={{ scale: 0.92 }}
