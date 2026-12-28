@@ -28,6 +28,12 @@ function Welcome() {
 startTracking();
 
 const root = createRoot(document.getElementById('root')!);
+// Lien de parrainage (?ref=CODE) : mémorisé avant l'affichage du panier.
+const ref = new URLSearchParams(window.location.search).get('ref')?.toUpperCase() ?? '';
+if (/^YB[A-Z0-9]{6}$/.test(ref)) {
+  try { localStorage.setItem('yb-ref', ref); } catch { /* stockage indisponible */ }
+}
+
 root.render(<Welcome />);
 preloadProductImages();
 window.setTimeout(() => {
