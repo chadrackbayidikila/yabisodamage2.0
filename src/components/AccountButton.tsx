@@ -43,7 +43,7 @@ export default function AccountButton() {
   };
 
   const share = async (code: string) => {
-    const text = `Commandez sur YA BISO DAMAGE avec mon ID de parrainage ${code} : https://yabisodamage.pages.dev`;
+    const text = `Commandez sur YA BISO DAMAGE avec mon lien : https://yabisodamage.pages.dev/?ref=${code}`;
     try {
       if (navigator.share) await navigator.share({ text });
       else { await navigator.clipboard.writeText(text); setMessage('Message copié.'); }
@@ -65,7 +65,7 @@ export default function AccountButton() {
           <div className="glass rounded-2xl p-5">
             <p className="text-xs text-white/50">Votre ID de parrainage</p>
             <p className="my-2 text-3xl font-extrabold text-brand-gold">{account.code}</p>
-            <button type="button" className={main} onClick={() => void share(account.code)}>Partager mon ID</button>
+            <button type="button" className={main} onClick={() => void share(account.code)}>Partager mon lien</button>
           </div>
           <div className="glass rounded-2xl p-5 space-y-2 text-sm">
             <p className="text-white/50">Solde disponible</p>
