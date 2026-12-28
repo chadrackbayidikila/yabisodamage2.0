@@ -191,6 +191,7 @@ export default function Navbar() {
                 </button>
               </div>
 
+              {/iPhone|iPad|iPod/i.test(navigator.userAgent) ? <>
               <p className="mt-4 text-sm leading-6 text-white/75">
                 Dans Safari sur votre iPhone, installez YA BISO DAMAGE en quelques étapes :
               </p>
@@ -208,6 +209,16 @@ export default function Navbar() {
                   Appuyez sur <strong>Ajouter</strong>.
                 </li>
               </ol>
+              </> : <>
+              <p className="mt-4 text-sm leading-6 text-white/75">
+                L’installation en un clic n’est pas disponible pour le moment. Si l’application n’est pas déjà installée :
+              </p>
+              <ol className="mt-4 list-decimal space-y-3 pl-5 text-sm leading-6">
+                <li>Ouvrez ce site dans <strong>Chrome</strong> (pas dans WhatsApp ni Facebook).</li>
+                <li>Appuyez sur le menu <strong>⋮</strong> en haut à droite.</li>
+                <li>Choisissez <strong>Installer l’application</strong> ou <strong>Ajouter à l’écran d’accueil</strong>.</li>
+              </ol>
+              </>}
               <button
                 onClick={() => setShowInstallHelp(false)}
                 className="mt-6 w-full rounded-full bg-gradient-to-r from-brand-green to-brand-orange px-5 py-3 text-sm font-bold text-white"
