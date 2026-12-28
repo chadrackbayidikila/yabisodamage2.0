@@ -120,6 +120,32 @@ export default function CartDrawer() {
   };
   const whatsappLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildMessage())}`;
 
+  const [paying, setPaying] = useState(false);
+  const onlinePayment = payment === 'mtn' || payment === 'airtel';
+
+  const payOnline = async () => {
+    if (paying || !supabase) return;
+    if (!name.trim() || !phone.trim() || !quartier) {
+      setError('Merci de renseigner votre nom, votre téléphone et votre quartier.');
+      return;
+    }
+    setError('');
+    setPaying(true);
+    const { data, error: payError } = await supabase.functions.invoke('pay', { body: {
+      name: name.trim(), phone: phone.trim(), neighborhood: quartier, method: payment, referral,
+      gps: geo.status === 'ok' ? geo.link : '',
+      items: lines.map((l) => ({ product_id: l.product.id, name: l.product.name, quantity: l.qty })),
+    } });
+    if (payError || !data?.url) {
+      setPaying(false);
+      setError(data?.error ?? 'Le paiement en ligne est indisponible. Commandez sans payer en ligne ci-dessous.');
+      return;
+    }
+    try { localStorage.setItem(`yb-pay-${data.orderId}`, buildMessage()); } catch { /* stockage indisponible */ }
+    track('order');
+    window.location.href = data.url;
+  };
+
   const saveOrder = async () => {
     try {
       const { error: orderError } = await supabase!
@@ -487,6 +513,16 @@ export default function CartDrawer() {
                     </p>
                   )}
 
+                  {onlinePayment && (
+                    <button type="button" onClick={() => void payOnline()} disabled={!isOnline || paying} className="w-full rounded-xl bg-brand-gold px-6 py-4 font-display text-sm font-bold text-ink-950 disabled:opacity-50">
+                      {paying ? 'Ouverture du paiement…' : 'Payer maintenant par Mobile Money'}
+                    </button>
+                  )}
+
+                  {onlinePayment && !delivery.isFree && (
+                    <p className="text-xs text-amber-200">Le paiement en ligne couvre les produits seulement. La livraison se règle à la réception.</p>
+                  )}
+
                   <motion.a
                     href={whatsappLink}
                     target="_blank"
@@ -497,7 +533,7 @@ export default function CartDrawer() {
                     className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-brand-green via-emerald-600 to-brand-orange bg-[length:200%_auto] px-6 py-4 font-display text-sm font-bold text-white shadow-xl shadow-brand-green/30 aria-disabled:opacity-50"
                   >
                     <Send className="w-5 h-5" />
-                    {!isOnline ? 'Commande indisponible hors connexion' : 'Envoyer ma commande sur WhatsApp'}
+                    {!isOnline ? 'Commande indisponible hors connexion' : onlinePayment ? 'Commander et payer à la livraison' : 'Envoyer ma commande sur WhatsApp'}
                   </motion.a>
 
                   <div className="flex items-center justify-between text-xs">
