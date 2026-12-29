@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -9,9 +9,7 @@ import {
   Navigation,
   Loader2,
   Truck,
-  Send,
   ShoppingBag,
-  Banknote,
   Smartphone,
   AlertCircle,
 } from 'lucide-react';
@@ -21,7 +19,6 @@ import { useUnavailable } from '@/lib/availability';
 import {
   QUARTIERS,
   PAYMENT_METHODS,
-  WHATSAPP_NUMBER,
   formatFCFA,
   getDeliveryInfo,
 } from '@/data/products';
@@ -32,8 +29,7 @@ type GeoState =
   | { status: 'ok'; lat: string; lng: string; link: string }
   | { status: 'error'; message: string };
 
-const PAYMENT_ICONS: Record<string, typeof Banknote> = {
-  cash: Banknote,
+const PAYMENT_ICONS: Record<string, typeof Smartphone> = {
   mtn: Smartphone,
   airtel: Smartphone,
 };
@@ -44,7 +40,6 @@ export default function CartDrawer() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const unavailable = useUnavailable();
-  const lastSent = useRef(0);
   const [referral, setReferral] = useState(() => { try { return localStorage.getItem('yb-ref') ?? ''; } catch { return ''; } });
   const changeReferral = (value: string) => {
     const code = value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
@@ -118,15 +113,21 @@ export default function CartDrawer() {
       .filter(Boolean)
       .join('\n');
   };
-  const whatsappLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildMessage())}`;
-
   const [paying, setPaying] = useState(false);
-  const onlinePayment = payment === 'mtn' || payment === 'airtel';
 
   const payOnline = async () => {
     if (paying || !supabase) return;
     if (!name.trim() || !phone.trim() || !quartier) {
       setError('Merci de renseigner votre nom, votre téléphone et votre quartier.');
+      return;
+    }
+    if (!payment) {
+      setError('Merci de choisir MTN MoMo ou Airtel Money.');
+      return;
+    }
+    const blocked = lines.filter((l) => unavailable.has(l.product.id));
+    if (blocked.length > 0) {
+      setError(`Indisponible pour le moment : ${blocked.map((l) => l.product.name).join(', ')}. Retirez ${blocked.length > 1 ? 'ces produits' : 'ce produit'} du panier pour commander.`);
       return;
     }
     setError('');
@@ -138,60 +139,12 @@ export default function CartDrawer() {
     } });
     if (payError || !data?.url) {
       setPaying(false);
-      setError(data?.error ?? 'Le paiement en ligne est indisponible. Commandez sans payer en ligne ci-dessous.');
+      setError(data?.error ?? 'Le paiement en ligne est indisponible. Réessayez dans quelques instants.');
       return;
     }
     try { localStorage.setItem(`yb-pay-${data.orderId}`, buildMessage()); } catch { /* stockage indisponible */ }
     track('order');
     window.location.href = data.url;
-  };
-
-  const saveOrder = async () => {
-    try {
-      const { error: orderError } = await supabase!
-        .from('order_requests')
-        .insert({
-          customer_name: name.trim(),
-          customer_phone: phone.trim(),
-          neighborhood: quartier,
-          gps_url: geo.status === 'ok' ? geo.link : null,
-          payment_method: payment,
-          items: lines.map((line) => ({ product_id: line.product.id, name: line.product.name, unit_price_xaf: line.product.price, quantity: line.qty })),
-          subtotal_xaf: total,
-          delivery_label: delivery.label,
-          status: 'received',
-          payment_status: 'unpaid',
-          source: 'whatsapp',
-          referral_code: referral || null,
-        });
-      if (orderError) throw orderError;
-      track('order');
-    } catch (err) {
-      console.error('YA BISO order registration:', err);
-      setError('La commande n’a pas pu être enregistrée. Envoyez bien le message sur WhatsApp.');
-    }
-  };
-
-  const submit = (event: MouseEvent<HTMLAnchorElement>) => {
-    const blocked = lines.filter((l) => unavailable.has(l.product.id));
-    let problem = '';
-    if (!navigator.onLine) {
-      setIsOnline(false);
-      problem = 'Connexion Internet requise pour envoyer votre commande. Votre panier est conservé : reconnectez-vous puis réessayez.';
-    } else if (!name.trim() || !phone.trim() || !quartier || !payment) {
-      problem = 'Merci de renseigner votre nom, votre téléphone, votre quartier et le mode de paiement.';
-    } else if (blocked.length > 0) {
-      problem = `Indisponible pour le moment : ${blocked.map((l) => l.product.name).join(', ')}. Retirez ${blocked.length > 1 ? 'ces produits' : 'ce produit'} du panier pour commander.`;
-    }
-    setError(problem);
-    if (problem || lines.length === 0) {
-      event.preventDefault();
-      return;
-    }
-    // Évite d'enregistrer deux fois la commande en cas de double toucher.
-    if (Date.now() - lastSent.current < 5000) return;
-    lastSent.current = Date.now();
-    void saveOrder();
   };
 
   const resetForm = () => {
@@ -513,28 +466,13 @@ export default function CartDrawer() {
                     </p>
                   )}
 
-                  {onlinePayment && (
-                    <button type="button" onClick={() => void payOnline()} disabled={!isOnline || paying} className="w-full rounded-xl bg-brand-gold px-6 py-4 font-display text-sm font-bold text-ink-950 disabled:opacity-50">
-                      {paying ? 'Ouverture du paiement…' : 'Payer maintenant par Mobile Money'}
-                    </button>
-                  )}
+                  <button type="button" onClick={() => void payOnline()} disabled={!isOnline || paying} className="w-full rounded-xl bg-brand-gold px-6 py-4 font-display text-sm font-bold text-ink-950 disabled:opacity-50">
+                    {!isOnline ? 'Commande indisponible hors connexion' : paying ? 'Ouverture du paiement…' : 'Payer et commander'}
+                  </button>
 
-                  {onlinePayment && !delivery.isFree && (
-                    <p className="text-xs text-amber-200">Le paiement en ligne couvre les produits seulement. La livraison se règle à la réception.</p>
+                  {!delivery.isFree && (
+                    <p className="text-xs text-amber-200">Le paiement en ligne couvre les produits seulement. La livraison se règle à part.</p>
                   )}
-
-                  <motion.a
-                    href={whatsappLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    whileTap={isOnline ? { scale: 0.97 } : undefined}
-                    onClick={submit}
-                    aria-disabled={!isOnline}
-                    className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-brand-green via-emerald-600 to-brand-orange bg-[length:200%_auto] px-6 py-4 font-display text-sm font-bold text-white shadow-xl shadow-brand-green/30 aria-disabled:opacity-50"
-                  >
-                    <Send className="w-5 h-5" />
-                    {!isOnline ? 'Commande indisponible hors connexion' : onlinePayment ? 'Commander et payer à la livraison' : 'Envoyer ma commande sur WhatsApp'}
-                  </motion.a>
 
                   <div className="flex items-center justify-between text-xs">
                     <button

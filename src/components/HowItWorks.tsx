@@ -17,7 +17,7 @@ const STEPS = [
   {
     icon: Truck,
     title: 'Livraison rapide, frais transparents',
-    text: 'Les plats sont livrés gratuitement. Pour les autres commandes, les frais sont calculés selon votre quartier.',
+    text: 'Les commandes de plats seuls sont livrées gratuitement. Pour les autres commandes, les frais sont calculés selon votre quartier.',
     accent: 'from-brand-orange to-rose-400',
   },
 ];

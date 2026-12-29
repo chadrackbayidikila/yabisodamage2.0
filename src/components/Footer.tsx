@@ -40,7 +40,7 @@ export default function Footer() {
             </div>
             <p className="mt-4 text-sm leading-relaxed text-white/50 max-w-xs">
               La livraison express de repas, pizzas, desserts artisanaux et boissons à Brazzaville.
-              Livraison gratuite avec les plats. Frais calculés selon le quartier pour les autres commandes.
+              Livraison gratuite pour les commandes de plats uniquement. Frais calculés selon le quartier pour les autres commandes.
             </p>
             <div className="mt-5 flex gap-3">
               {SOCIALS.map((s) => (
@@ -110,7 +110,7 @@ export default function Footer() {
 
         <div className="mt-12 pt-6 border-t border-white/8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/40">
           <p>© {new Date().getFullYear()} YA BISO DAMAGE — Tous droits réservés.</p>
-          <p>Mentions légales · Conditions générales · Paiement Mobile Money & Cash</p>
+          <p>Mentions légales · Conditions générales · Paiement Mobile Money</p>
         </div>
       </div>
     </footer>
