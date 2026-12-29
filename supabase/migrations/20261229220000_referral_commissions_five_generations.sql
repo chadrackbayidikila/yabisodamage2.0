@@ -35,72 +35,68 @@ revoke all on public.referral_program_settings from anon, authenticated;
 revoke all on public.referral_commissions from anon, authenticated;
 
 create or replace function public.sync_order_referral_commissions()
-returns trigger language plpgsql security definer set search_path = ''
+returns trigger
+language plpgsql
+security definer
+set search_path to ''
 as $function$
+declare cutoff timestamptz;
 begin
   if new.status <> 'delivered' or new.payment_status <> 'paid' then
-    update public.referral_commissions
-       set status = 'reversed', updated_at = now()
-     where order_id = new.id and status = 'available';
+    update public.referral_commissions set status='reversed',updated_at=now()
+     where order_id=new.id and status='available';
     return new;
   end if;
+  select legacy_cutoff into cutoff from public.referral_program_settings where id=1;
+  if cutoff is not null and new.created_at < cutoff then return new; end if;
 
   with recursive line_items as (
-    select new.id order_id, li.ordinality::integer item_index,
+    select new.id order_id,li.ordinality::integer item_index,
            (li.item->>'product_id')::integer product_id,
-           greatest(1, coalesce((li.item->>'quantity')::integer, 1)) quantity,
+           greatest(1,coalesce((li.item->>'quantity')::integer,1)) quantity,
            (li.item->>'unit_price_xaf')::integer unit_price_xaf
-      from jsonb_array_elements(new.items) with ordinality as li(item, ordinality)
+      from jsonb_array_elements(new.items) with ordinality as li(item,ordinality)
      where coalesce(li.item->>'product_id','') ~ '^[0-9]+$'
        and coalesce(li.item->>'unit_price_xaf','') ~ '^[0-9]+$'
-       and ((li.item->>'unit_price_xaf')::integer = 500
-         or (li.item->>'unit_price_xaf')::integer > 1000)
-  ),
-  tree as (
-    select li.order_id, li.item_index, li.product_id, li.quantity, li.unit_price_xaf,
-           r.referrer_id beneficiary_id, 1::smallint generation,
-           array[r.referrer_id]::uuid[] path
+       and ((li.item->>'unit_price_xaf')::integer=500 or (li.item->>'unit_price_xaf')::integer>1000)
+  ), tree as (
+    select li.order_id,li.item_index,li.product_id,li.quantity,li.unit_price_xaf,
+           r.referrer_id beneficiary_id,1::smallint generation,array[r.referrer_id]::uuid[] path
       from line_items li
       join lateral (
-        select sponsor.user_id as referrer_id
-          from public.client_profiles sponsor
-         where sponsor.code = upper(trim(coalesce(new.referral_code,'')))
-           and coalesce(new.referral_code,'') <> ''
+        select sponsor.user_id referrer_id from public.client_profiles sponsor
+         where sponsor.code=upper(trim(coalesce(new.referral_code,''))) and coalesce(new.referral_code,'')<>''
         union all
-        select rr.referrer_id
-          from public.referrals rr
-         where rr.phone_key = right(regexp_replace(coalesce(new.customer_phone,''),'[^0-9]','','g'),9)
-           and rr.created_at <= new.created_at
-           and coalesce(new.referral_code,'') = ''
-        order by 1
-        limit 1
+        select rr.referrer_id from public.referrals rr
+         where rr.phone_key=right(regexp_replace(coalesce(new.customer_phone,''),'[^0-9]','','g'),9)
+           and rr.created_at<=new.created_at and coalesce(new.referral_code,'')=''
+        order by 1 limit 1
       ) r on true
     union all
-    select t.order_id, t.item_index, t.product_id, t.quantity, t.unit_price_xaf,
-           parent_ref.referrer_id, (t.generation + 1)::smallint,
-           t.path || parent_ref.referrer_id
+    select t.order_id,t.item_index,t.product_id,t.quantity,t.unit_price_xaf,
+           parent_ref.referrer_id,(t.generation+1)::smallint,t.path||parent_ref.referrer_id
       from tree t
-      join public.client_profiles cp on cp.user_id = t.beneficiary_id
+      join public.client_profiles cp on cp.user_id=t.beneficiary_id
       join lateral (
         select rr.referrer_id from public.referrals rr
-         where rr.phone_key = cp.phone_key and rr.created_at <= new.created_at
+         where rr.phone_key=cp.phone_key and rr.created_at<=new.created_at
          order by rr.created_at asc limit 1
       ) parent_ref on true
-     where t.generation < 5 and not (parent_ref.referrer_id = any(t.path))
+     where t.generation<5 and not (parent_ref.referrer_id=any(t.path))
   )
   insert into public.referral_commissions
     (order_id,item_index,product_id,beneficiary_id,generation,quantity,unit_rate_xaf,amount)
   select order_id,item_index,product_id,beneficiary_id,generation,quantity,
-         case when unit_price_xaf = 500
+         case when unit_price_xaf=500
            then case generation when 1 then 25 when 2 then 4 when 3 then 3 when 4 then 2 else 1 end
            else case generation when 1 then 200 when 2 then 30 when 3 then 20 when 4 then 15 else 10 end
          end,
-         quantity * case when unit_price_xaf = 500
+         quantity*case when unit_price_xaf=500
            then case generation when 1 then 25 when 2 then 4 when 3 then 3 when 4 then 2 else 1 end
            else case generation when 1 then 200 when 2 then 30 when 3 then 20 when 4 then 15 else 10 end
          end
     from tree
-  on conflict (order_id,item_index,beneficiary_id,generation) do nothing;
+  on conflict(order_id,item_index,beneficiary_id,generation) do nothing;
   return new;
 end
 $function$;
