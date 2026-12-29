@@ -62,10 +62,18 @@ begin
            array[r.referrer_id]::uuid[] path
       from line_items li
       join lateral (
-        select rr.referrer_id from public.referrals rr
-         where rr.phone_key = right(regexp_replace(coalesce(new.customer_phone,''),'\\D','','g'),9)
+        select sponsor.user_id as referrer_id
+          from public.client_profiles sponsor
+         where sponsor.code = upper(trim(coalesce(new.referral_code,'')))
+           and coalesce(new.referral_code,'') <> ''
+        union all
+        select rr.referrer_id
+          from public.referrals rr
+         where rr.phone_key = right(regexp_replace(coalesce(new.customer_phone,''),'[^0-9]','','g'),9)
            and rr.created_at <= new.created_at
-         order by rr.created_at asc limit 1
+           and coalesce(new.referral_code,'') = ''
+        order by 1
+        limit 1
       ) r on true
     union all
     select t.order_id, t.item_index, t.product_id, t.quantity, t.unit_price_xaf,
@@ -117,7 +125,7 @@ begin
     select coalesce(sum(greatest(0,(i->>'quantity')::int)),0)::int units
       from public.referrals r
       join public.order_requests o
-        on right(regexp_replace(coalesce(o.customer_phone,''),'\\D','','g'),9)=r.phone_key
+        on right(regexp_replace(coalesce(o.customer_phone,''),'[^0-9]','','g'),9)=r.phone_key
        and o.created_at >= r.created_at
       cross join lateral jsonb_array_elements(o.items) i
       cross join public.referral_program_settings cfg
@@ -141,11 +149,18 @@ begin
       from public.withdrawals where user_id=uid
   ), personal as (
     select count(distinct o.id)::int orders
-      from public.referrals r
-      join public.order_requests o
-        on right(regexp_replace(coalesce(o.customer_phone,''),'\\D','','g'),9)=r.phone_key
-       and o.created_at >= r.created_at
-     where r.referrer_id=uid and o.status='delivered' and o.payment_status='paid'
+      from public.order_requests o
+      join public.client_profiles member on member.user_id=uid
+     where o.status='delivered' and o.payment_status='paid'
+       and (
+         upper(coalesce(o.referral_code,'')) = upper(member.code)
+         or exists (
+           select 1 from public.referrals r
+            where r.referrer_id=uid
+              and r.phone_key=right(regexp_replace(coalesce(o.customer_phone,''),'[^0-9]','','g'),9)
+              and r.created_at <= o.created_at
+         )
+       )
        and (o.created_at at time zone 'Africa/Brazzaville') >= date_trunc('month',now() at time zone 'Africa/Brazzaville')
        and (o.created_at at time zone 'Africa/Brazzaville') < date_trunc('month',now() at time zone 'Africa/Brazzaville') + interval '1 month'
   )
