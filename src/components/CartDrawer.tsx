@@ -117,6 +117,8 @@ export default function CartDrawer() {
   };
 
   const [paying, setPaying] = useState(false);
+  const [payer, setPayer] = useState('');
+  const softpay = payment === 'mtn' || payment === 'airtel';
 
   const payOnline = async () => {
     if (paying || !supabase) return;
@@ -128,17 +130,24 @@ export default function CartDrawer() {
     setPaying(true);
     const { data, error: payError } = await supabase.functions.invoke('pay', { body: {
       name: name.trim(), phone: phone.trim(), neighborhood: quartier, method: payment, referral,
+      softpay, payer: (payer || phone).trim(),
       gps: geo.status === 'ok' ? geo.link : '',
       items: lines.map((l) => ({ product_id: l.product.id, name: l.product.name, quantity: l.qty })),
     } });
-    if (payError || !data?.url) {
+    if (payError || !data?.orderId) {
       setPaying(false);
       setError(data?.error ?? 'Le paiement est indisponible pour le moment. Réessayez dans quelques instants.');
       return;
     }
     try { localStorage.setItem(`yb-pay-${data.orderId}`, buildMessage()); } catch { /* stockage indisponible */ }
     track('order');
-    window.location.href = data.url;
+    if (data.url) {
+      window.location.href = data.url;
+      return;
+    }
+    // Paiement direct : le client reste sur le site.
+    setPaying(false);
+    window.dispatchEvent(new CustomEvent('yb-pay', { detail: data.orderId }));
   };
 
   const resetForm = () => {
@@ -466,9 +475,16 @@ export default function CartDrawer() {
                     </p>
                   )}
 
+                  {softpay && (
+                    <div>
+                      <label htmlFor="payer" className="text-xs font-semibold uppercase tracking-wider text-white/60">Numéro {payment === 'mtn' ? 'MTN MoMo' : 'Airtel Money'} qui paie</label>
+                      <input id="payer" type="tel" inputMode="tel" value={payer || phone} onChange={(e) => setPayer(e.target.value)} placeholder="06 123 45 67" className="mt-2 w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-base text-white placeholder:text-white/30" />
+                    </div>
+                  )}
+
                   <button type="button" onClick={() => void payOnline()} disabled={!isOnline || paying} className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-brand-green via-emerald-600 to-brand-orange px-6 py-4 font-display text-sm font-bold text-white disabled:opacity-50">
                     <Send className="w-5 h-5" />
-                    {!isOnline ? 'Commande indisponible hors connexion' : paying ? 'Ouverture du paiement…' : `Payer ${formatFCFA(total)} et commander`}
+                    {!isOnline ? 'Commande indisponible hors connexion' : paying ? 'Envoi de la demande…' : `Payer ${formatFCFA(total)} et commander`}
                   </button>
                   {!delivery.isFree && <p className="text-xs text-amber-200">Le paiement couvre les produits. La livraison se règle à la réception.</p>}
 
