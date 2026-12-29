@@ -136,15 +136,31 @@ export default function CartDrawer() {
     }
     setError('');
     setPaying(true);
-    const { data, error: payError } = await supabase.functions.invoke('pay', { body: {
-      name: name.trim(), phone: phone.trim(), neighborhood: quartier, method: payment, referral,
-      gps: geo.status === 'ok' ? geo.link : '',
-      items: lines.map((l) => ({ product_id: l.product.id, name: l.product.name, quantity: l.qty })),
-    } });
-    if (payError || !data?.url) {
+    try {
+      const { data, error: payError } = await supabase.functions.invoke('pay', { body: {
+        name: name.trim(), phone: phone.trim(), neighborhood: quartier, method: payment, referral,
+        gps: geo.status === 'ok' ? geo.link : '',
+        items: lines.map((l) => ({ product_id: l.product.id, name: l.product.name, quantity: l.qty })),
+      } });
+      if (payError) {
+        console.error('[YA BISO DAMAGE] Erreur appel Supabase pay:', payError);
+        setError(`Connexion au paiement impossible : ${payError.message || 'erreur réseau'}. Vérifiez Internet puis réessayez.`);
+        setPaying(false);
+        return;
+      }
+      if (!data?.url) {
+        console.error('[YA BISO DAMAGE] Réponse paiement sans URL:', data);
+        setError(data?.error || 'SasPay n’a pas renvoyé de lien de paiement. Réessayez ou contactez-nous sur WhatsApp.');
+        setPaying(false);
+        return;
+      }
+      try { localStorage.setItem(`yb-pay-${data.orderId}`, buildMessage()); } catch { /* stockage indisponible */ }
+      track('order');
+      window.location.assign(data.url);
+    } catch (err) {
+      console.error('[YA BISO DAMAGE] Exception paiement:', err);
+      setError(err instanceof Error ? `Erreur technique : ${err.message}` : 'Erreur réseau pendant la connexion à SasPay.');
       setPaying(false);
-      setError(data?.error ?? 'Le paiement en ligne est indisponible. Réessayez dans quelques instants.');
-      return;
     }
     try { localStorage.setItem(`yb-pay-${data.orderId}`, buildMessage()); } catch { /* stockage indisponible */ }
     track('order');
