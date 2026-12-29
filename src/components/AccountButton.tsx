@@ -20,7 +20,18 @@ export default function AccountButton() {
     const { data } = await accountClient!.rpc('my_account');
     setAccount((data as Account | null) ?? null);
   };
-  const show = () => { setOpen(true); setMessage(''); if (accountClient) void load(); };
+  const show = async () => {
+    setOpen(true);
+    setMessage('');
+    if (!accountClient) return;
+    let referral = '';
+    try { referral = localStorage.getItem('yb-ref') ?? ''; } catch { /* stockage indisponible */ }
+    const { data: sessionData } = await accountClient.auth.getSession();
+    if (sessionData.session && referral) {
+      await accountClient.rpc('attach_referral_code', { p_code: referral });
+    }
+    await load();
+  };
 
   const submit = async () => {
     if (!accountClient || busy) return;
