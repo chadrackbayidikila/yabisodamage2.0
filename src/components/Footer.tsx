@@ -110,7 +110,7 @@ export default function Footer() {
 
         <div className="mt-12 pt-6 border-t border-white/8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/40">
           <p>© {new Date().getFullYear()} YA BISO DAMAGE — Tous droits réservés.</p>
-          <p>Mentions légales · Conditions générales · Paiement Mobile Money</p>
+          <p>Mentions légales · Conditions générales · Paiement Mobile Money & Carte bancaire</p>
         </div>
       </div>
     </footer>

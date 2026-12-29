@@ -4,7 +4,7 @@ import { Flame, Truck, Clock, Wallet, ChevronDown, MessageCircle, UtensilsCrosse
 const BADGES = [
   { icon: Truck, label: 'Plats seuls : livraison offerte', className: 'top-[12%] -left-2 sm:left-[6%]', delay: 0 },
   { icon: Clock, label: 'En moins de 30 min', className: 'top-[38%] -right-2 sm:right-[2%]', delay: 0.9 },
-  { icon: Wallet, label: 'Mobile Money', className: 'bottom-[8%] left-[8%]', delay: 1.7 },
+  { icon: Wallet, label: 'Mobile Money & Carte', className: 'bottom-[8%] left-[8%]', delay: 1.7 },
 ];
 
 export default function Hero() {

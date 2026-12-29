@@ -11,6 +11,8 @@ import {
   Truck,
   ShoppingBag,
   Smartphone,
+  CreditCard,
+  ChevronDown,
   AlertCircle,
 } from 'lucide-react';
 import { supabase, track } from '@/lib/stats';
@@ -32,6 +34,7 @@ type GeoState =
 const PAYMENT_ICONS: Record<string, typeof Smartphone> = {
   mtn: Smartphone,
   airtel: Smartphone,
+  card: CreditCard,
 };
 
 export default function CartDrawer() {
@@ -48,6 +51,7 @@ export default function CartDrawer() {
   };
   const [quartier, setQuartier] = useState('');
   const [payment, setPayment] = useState('');
+  const [showMethods, setShowMethods] = useState(false);
   const [geo, setGeo] = useState<GeoState>({ status: 'idle' });
   const [error, setError] = useState('');
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
@@ -122,7 +126,7 @@ export default function CartDrawer() {
       return;
     }
     if (!payment) {
-      setError('Merci de choisir MTN MoMo ou Airtel Money.');
+      setError('Merci de choisir un mode de paiement.');
       return;
     }
     const blocked = lines.filter((l) => unavailable.has(l.product.id));
@@ -152,6 +156,7 @@ export default function CartDrawer() {
     setPhone('');
     setQuartier('');
     setPayment('');
+    setShowMethods(false);
     setGeo({ status: 'idle' });
     setError('');
   };
@@ -387,17 +392,24 @@ export default function CartDrawer() {
                     </div>
 
                     <div>
-                      <span className="text-xs font-semibold uppercase tracking-wider text-white/60">
-                        Mode de paiement
-                      </span>
-                      <div className="mt-2 grid grid-cols-1 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowMethods((open) => !open)}
+                        aria-expanded={showMethods}
+                        className="flex w-full items-center justify-between gap-3 rounded-xl border border-brand-gold/40 bg-brand-gold/10 px-4 py-3 text-sm font-bold text-brand-gold"
+                      >
+                        <span>{PAYMENT_METHODS.find((p) => p.id === payment)?.label ?? 'Mode de paiement'}</span>
+                        <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${showMethods ? 'rotate-180' : ''}`} />
+                      </button>
+                      <div className={`mt-2 grid-cols-1 gap-2 ${showMethods ? 'grid' : 'hidden'}`}>
                         {PAYMENT_METHODS.map((p) => {
                           const Icon = PAYMENT_ICONS[p.id];
                           const selected = payment === p.id;
                           return (
                             <button
                               key={p.id}
-                              onClick={() => setPayment(p.id)}
+                              type="button"
+                              onClick={() => { setPayment(p.id); setShowMethods(false); setError(''); }}
                               className={`relative flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-left transition-all duration-300 ${
                                 selected
                                   ? 'border border-brand-gold/50 bg-brand-gold/10 text-white'
