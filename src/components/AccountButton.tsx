@@ -6,7 +6,6 @@ import { formatFCFA } from '@/data/products';
 
 type Account = { name: string; code: string; stats: ReferralStats };
 const FIELDS = [['name', 'Nom complet'], ['phone', 'Numéro de téléphone'], ['neighborhood', 'Quartier'], ['city', 'Ville'], ['country', 'Pays'], ['password', 'Mot de passe (8 caractères minimum)']] as const;
-const GRADE_TARGETS = [10, 30, 75, 150];
 
 export default function AccountButton() {
   const [open, setOpen] = useState(false);
@@ -52,7 +51,6 @@ export default function AccountButton() {
   };
 
   const main = 'w-full rounded-xl bg-gradient-to-r from-brand-green to-brand-orange px-4 py-3 text-sm font-bold text-white disabled:opacity-50';
-  const gradeIndex = account ? GRADE_TARGETS.findIndex((target) => account.stats.personal_orders_month < target) : -1;
   const nextTarget = account?.stats.next_grade_target ?? 10;
   const progress = account ? Math.min(100, Math.round((account.stats.personal_orders_month / nextTarget) * 100)) : 0;
 
