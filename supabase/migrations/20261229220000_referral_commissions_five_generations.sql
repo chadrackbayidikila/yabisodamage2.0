@@ -188,3 +188,34 @@ $function$;
 revoke all on function public.referral_stats(uuid) from public,anon;
 grant execute on function public.referral_stats(uuid) to authenticated;
 revoke all on function public.sync_order_referral_commissions() from public,anon,authenticated;
+
+
+-- Attache le compte au premier parrain connu depuis le lien partagé.
+create or replace function public.attach_referral_code(p_code text)
+returns boolean
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+declare
+  uid uuid := auth.uid();
+  phone text;
+  sponsor uuid;
+  inserted integer := 0;
+  code text := upper(regexp_replace(coalesce(p_code,''),'[^A-Z0-9]','','g'));
+begin
+  if uid is null then raise exception 'Connexion requise'; end if;
+  if length(code) < 6 or length(code) > 8 then raise exception 'Code de parrainage invalide'; end if;
+  select cp.phone_key into phone from public.client_profiles cp where cp.user_id = uid;
+  if phone is null then raise exception 'Compte client introuvable'; end if;
+  select cp.user_id into sponsor from public.client_profiles cp where upper(cp.code) = code limit 1;
+  if sponsor is null then raise exception 'Code de parrainage introuvable'; end if;
+  if sponsor = uid then raise exception 'Vous ne pouvez pas vous parrainer vous-même'; end if;
+  insert into public.referrals(phone_key,referrer_id) values (phone,sponsor)
+  on conflict (phone_key) do nothing;
+  get diagnostics inserted = row_count;
+  return inserted = 1;
+end
+$function$;
+revoke all on function public.attach_referral_code(text) from public,anon;
+grant execute on function public.attach_referral_code(text) to authenticated;
