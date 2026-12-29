@@ -198,13 +198,13 @@ declare
   phone text;
   sponsor uuid;
   inserted integer := 0;
-  code text := upper(regexp_replace(coalesce(p_code,''),'[^A-Z0-9]','','g'));
+  v_code text := upper(regexp_replace(coalesce(p_code,''),'[^A-Z0-9]','','g'));
 begin
   if uid is null then raise exception 'Connexion requise'; end if;
-  if length(code) < 6 or length(code) > 8 then raise exception 'Code de parrainage invalide'; end if;
+  if length(v_code) < 6 or length(v_code) > 8 then raise exception 'Code de parrainage invalide'; end if;
   select cp.phone_key into phone from public.client_profiles cp where cp.user_id = uid;
   if phone is null then raise exception 'Compte client introuvable'; end if;
-  select cp.user_id into sponsor from public.client_profiles cp where upper(cp.code) = code limit 1;
+  select cp.user_id into sponsor from public.client_profiles cp where upper(cp.code) = v_code limit 1;
   if sponsor is null then raise exception 'Code de parrainage introuvable'; end if;
   if sponsor = uid then raise exception 'Vous ne pouvez pas vous parrainer vous-même'; end if;
   insert into public.referrals(phone_key,referrer_id) values (phone,sponsor)
