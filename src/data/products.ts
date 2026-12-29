@@ -336,15 +336,13 @@ export const QUARTIERS = [
 ];
 
 export const PAYMENT_METHODS = [
-  { id: 'cash', label: 'Espèces à la livraison' },
   { id: 'mtn', label: 'MTN MoMo' },
   { id: 'airtel', label: 'Airtel Money' },
 ];
 
 export function getDeliveryInfo(products: Product[]): DeliveryInfo {
-  const hasPizza = products.some((product) => product.category === 'pizzas');
-  const hasPlat = products.some((product) => product.category === 'plats');
-  const isFree = hasPlat && !hasPizza;
+  // Gratuite uniquement si le panier ne contient que des plats (même règle que le serveur).
+  const isFree = products.length > 0 && products.every((product) => product.category === 'plats');
 
   return {
     isFree,
