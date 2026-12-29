@@ -9,11 +9,16 @@ export default function PaymentReturn() {
   const [tries, setTries] = useState(0);
 
   useEffect(() => {
-    const client = supabase;
-    if (!orderId || !client || paid || tries >= 12) return;
+    if (!orderId || !supabase || paid || tries >= 12) return;
     const timer = window.setTimeout(async () => {
-      const { data } = await client.functions.invoke('pay', { body: { action: 'verify', orderId } });
-      if (data?.paid) setPaid(true);
+      const { data } = await supabase.functions.invoke('pay', { body: { action: 'verify', orderId } });
+      if (data?.paid) {
+        setPaid(true);
+        let saved = '';
+        try { saved = localStorage.getItem(`yb-pay-${orderId}`) ?? ''; } catch { /* stockage indisponible */ }
+        const text = `${saved || 'Bonjour, voici ma commande YA BISO DAMAGE.'}\n\nRéférence : ${orderId.slice(0, 8)}\n✅ Payé en ligne`;
+        window.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+      }
       setTries((n) => n + 1);
     }, tries === 0 ? 500 : 5000);
     return () => window.clearTimeout(timer);

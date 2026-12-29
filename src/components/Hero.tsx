@@ -2,9 +2,9 @@ import { motion } from 'framer-motion';
 import { Flame, Truck, Clock, Wallet, ChevronDown, MessageCircle, UtensilsCrossed } from 'lucide-react';
 
 const BADGES = [
-  { icon: Truck, label: 'Plats seuls : livraison offerte', className: 'top-[12%] -left-2 sm:left-[6%]', delay: 0 },
+  { icon: Truck, label: 'Plats livrés gratuitement', className: 'top-[12%] -left-2 sm:left-[6%]', delay: 0 },
   { icon: Clock, label: 'En moins de 30 min', className: 'top-[38%] -right-2 sm:right-[2%]', delay: 0.9 },
-  { icon: Wallet, label: 'Mobile Money & Carte', className: 'bottom-[8%] left-[8%]', delay: 1.7 },
+  { icon: Wallet, label: 'Paiement Mobile Money', className: 'bottom-[8%] left-[8%]', delay: 1.7 },
 ];
 
 export default function Hero() {
@@ -37,7 +37,7 @@ export default function Hero() {
             className="inline-flex items-center gap-2 rounded-full glass px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand-gold mb-7"
           >
             <Flame className="w-4 h-4" />
-            Livraison offerte sur les plats seuls
+            Livraison offerte avec les plats
           </motion.div>
 
           <motion.h1
@@ -58,7 +58,7 @@ export default function Hero() {
             className="mt-6 text-base sm:text-lg leading-relaxed text-white/65 max-w-xl mx-auto lg:mx-0"
           >
             Vos pizzas, yaourts artisanaux, plats chauds et canettes LOCO livrés express chez
-            vous ou au bureau. Les commandes de plats seuls sont livrées gratuitement ; pour les autres
+            vous ou au bureau. Les plats bénéficient de la livraison gratuite ; pour les autres
             commandes, les frais sont calculés selon votre quartier.
           </motion.p>
 
@@ -97,7 +97,7 @@ export default function Hero() {
             className="mt-12 flex items-center justify-center lg:justify-start gap-8"
           >
             {[
-              ['Plats seuls', 'livraison à 0 FCFA'],
+              ['Plats à 0 FCFA', 'de livraison'],
               ['< 30 min', 'en ville'],
               ['4.9/5', 'clients ravis'],
             ].map(([value, label]) => (

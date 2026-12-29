@@ -9,15 +9,15 @@ import {
   Navigation,
   Loader2,
   Truck,
+  Send,
   ShoppingBag,
+  Banknote,
   Smartphone,
   CreditCard,
-  ChevronDown,
   AlertCircle,
 } from 'lucide-react';
 import { supabase, track } from '@/lib/stats';
 import { useCart } from '@/context/CartContext';
-import { useUnavailable } from '@/lib/availability';
 import {
   QUARTIERS,
   PAYMENT_METHODS,
@@ -31,10 +31,9 @@ type GeoState =
   | { status: 'ok'; lat: string; lng: string; link: string }
   | { status: 'error'; message: string };
 
-const PAYMENT_ICONS: Record<string, typeof Smartphone> = {
-  mtn: Smartphone,
-  airtel: Smartphone,
-  card: CreditCard,
+const PAYMENT_ICONS: Record<string, typeof Banknote> = {
+  mtn: Smartphone, airtel: Smartphone, orange: Smartphone, card: CreditCard,
+  wave: Smartphone, moov: Smartphone, crypto: Banknote, other: Banknote,
 };
 
 export default function CartDrawer() {
@@ -42,15 +41,8 @@ export default function CartDrawer() {
   const delivery = getDeliveryInfo(lines.map((line) => line.product));
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const unavailable = useUnavailable();
-  const [referral, setReferral] = useState(() => {
-    try {
-      const fromUrl = new URLSearchParams(window.location.search).get('ref') ?? '';
-      const code = fromUrl.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
-      if (code) localStorage.setItem('yb-ref', code);
-      return code || localStorage.getItem('yb-ref') || '';
-    } catch { return ''; }
-  });
+  const [showPayments, setShowPayments] = useState(false);
+  const [referral, setReferral] = useState(() => { try { return localStorage.getItem('yb-ref') ?? ''; } catch { return ''; } });
   const changeReferral = (value: string) => {
     const code = value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
     setReferral(code);
@@ -58,7 +50,6 @@ export default function CartDrawer() {
   };
   const [quartier, setQuartier] = useState('');
   const [payment, setPayment] = useState('');
-  const [showMethods, setShowMethods] = useState(false);
   const [geo, setGeo] = useState<GeoState>({ status: 'idle' });
   const [error, setError] = useState('');
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
@@ -124,51 +115,30 @@ export default function CartDrawer() {
       .filter(Boolean)
       .join('\n');
   };
+
   const [paying, setPaying] = useState(false);
 
   const payOnline = async () => {
     if (paying || !supabase) return;
-    if (!name.trim() || !phone.trim() || !quartier) {
-      setError('Merci de renseigner votre nom, votre téléphone et votre quartier.');
-      return;
-    }
-    if (!payment) {
-      setError('Merci de choisir un mode de paiement.');
-      return;
-    }
-    const blocked = lines.filter((l) => unavailable.has(l.product.id));
-    if (blocked.length > 0) {
-      setError(`Indisponible pour le moment : ${blocked.map((l) => l.product.name).join(', ')}. Retirez ${blocked.length > 1 ? 'ces produits' : 'ce produit'} du panier pour commander.`);
+    if (!name.trim() || !phone.trim() || !quartier || !payment) {
+      setError('Merci de renseigner votre nom, votre téléphone, votre quartier et le mode de paiement.');
       return;
     }
     setError('');
     setPaying(true);
-    try {
-      const { data, error: payError } = await supabase.functions.invoke('pay', { body: {
-        name: name.trim(), phone: phone.trim(), neighborhood: quartier, method: payment, referral,
-        gps: geo.status === 'ok' ? geo.link : '',
-        items: lines.map((l) => ({ product_id: l.product.id, name: l.product.name, quantity: l.qty })),
-      } });
-      if (payError) {
-        console.error('[YA BISO DAMAGE] Erreur appel Supabase pay:', payError);
-        setError(`Connexion au paiement impossible : ${payError.message || 'erreur réseau'}. Vérifiez Internet puis réessayez.`);
-        setPaying(false);
-        return;
-      }
-      if (!data?.url) {
-        console.error('[YA BISO DAMAGE] Réponse paiement sans URL:', data);
-        setError(data?.error || 'SasPay n’a pas renvoyé de lien de paiement. Réessayez ou contactez-nous sur WhatsApp.');
-        setPaying(false);
-        return;
-      }
-      try { localStorage.setItem(`yb-pay-${data.orderId}`, buildMessage()); } catch { /* stockage indisponible */ }
-      track('order');
-      window.location.assign(data.url);
-    } catch (err) {
-      console.error('[YA BISO DAMAGE] Exception paiement:', err);
-      setError(err instanceof Error ? `Erreur technique : ${err.message}` : 'Erreur réseau pendant la connexion à SasPay.');
+    const { data, error: payError } = await supabase.functions.invoke('pay', { body: {
+      name: name.trim(), phone: phone.trim(), neighborhood: quartier, method: payment, referral,
+      gps: geo.status === 'ok' ? geo.link : '',
+      items: lines.map((l) => ({ product_id: l.product.id, name: l.product.name, quantity: l.qty })),
+    } });
+    if (payError || !data?.url) {
       setPaying(false);
+      setError(data?.error ?? 'Le paiement est indisponible pour le moment. Réessayez dans quelques instants.');
+      return;
     }
+    try { localStorage.setItem(`yb-pay-${data.orderId}`, buildMessage()); } catch { /* stockage indisponible */ }
+    track('order');
+    window.location.href = data.url;
   };
 
   const resetForm = () => {
@@ -176,7 +146,6 @@ export default function CartDrawer() {
     setPhone('');
     setQuartier('');
     setPayment('');
-    setShowMethods(false);
     setGeo({ status: 'idle' });
     setError('');
   };
@@ -412,17 +381,14 @@ export default function CartDrawer() {
                     </div>
 
                     <div>
-                      <button
-                        type="button"
-                        onClick={() => setShowMethods((open) => !open)}
-                        aria-expanded={showMethods}
-                        className="flex w-full items-center justify-between gap-3 rounded-xl border border-brand-gold/40 bg-brand-gold/10 px-4 py-3 text-sm font-bold text-brand-gold"
-                      >
-                        <span>{PAYMENT_METHODS.find((p) => p.id === payment)?.label ?? 'Mode de paiement'}</span>
-                        <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${showMethods ? 'rotate-180' : ''}`} />
+                      <span className="text-xs font-semibold uppercase tracking-wider text-white/60">
+                        Mode de paiement
+                      </span>
+                      <button type="button" aria-expanded={showPayments} onClick={() => setShowPayments(!showPayments)} className="mt-2 flex w-full items-center justify-between rounded-xl border border-brand-gold/40 bg-brand-gold/10 px-4 py-3 text-sm font-bold text-brand-gold">
+                        <span>{PAYMENT_METHODS.find((p) => p.id === payment)?.label ?? 'Choisir le mode de paiement'}</span>
+                        <span>{showPayments ? '▲' : '▼'}</span>
                       </button>
-                      <p className="mt-2 text-xs text-white/45">Le choix définitif du réseau et la confirmation se font sur la page sécurisée SasPay.</p>
-                      <div className={`mt-2 grid-cols-1 gap-2 ${showMethods ? 'grid' : 'hidden'}`}>
+                      {showPayments && <div className="mt-2 grid grid-cols-1 gap-2">
                         {PAYMENT_METHODS.map((p) => {
                           const Icon = PAYMENT_ICONS[p.id];
                           const selected = payment === p.id;
@@ -430,7 +396,7 @@ export default function CartDrawer() {
                             <button
                               key={p.id}
                               type="button"
-                              onClick={() => { setPayment(p.id); setShowMethods(false); setError(''); }}
+                              onClick={() => { setPayment(p.id); setShowPayments(false); }}
                               className={`relative flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-left transition-all duration-300 ${
                                 selected
                                   ? 'border border-brand-gold/50 bg-brand-gold/10 text-white'
@@ -450,7 +416,8 @@ export default function CartDrawer() {
                             </button>
                           );
                         })}
-                      </div>
+                      </div>}
+                      <p className="mt-2 text-xs text-white/45">La disponibilité dépend de votre pays. Vous confirmez votre choix sur la page SasPay.</p>
                     </div>
                   </div>
 
@@ -499,19 +466,11 @@ export default function CartDrawer() {
                     </p>
                   )}
 
-                  {total < 200 && (
-                    <p role="status" className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-3 text-xs text-amber-200">
-                      SasPay exige un paiement minimum de 200 FCFA. Pour un panier inférieur, contacte-nous sur WhatsApp pour commander.
-                    </p>
-                  )}
-
-                  <button type="button" onClick={() => void payOnline()} disabled={!isOnline || paying || total < 200} className="w-full rounded-xl bg-brand-gold px-6 py-4 font-display text-sm font-bold text-ink-950 disabled:opacity-50">
-                    {!isOnline ? 'Commande indisponible hors connexion' : total < 200 ? 'Minimum 200 FCFA pour payer en ligne' : paying ? 'Ouverture du paiement…' : 'Payer et commander'}
+                  <button type="button" onClick={() => void payOnline()} disabled={!isOnline || paying} className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-brand-green via-emerald-600 to-brand-orange px-6 py-4 font-display text-sm font-bold text-white disabled:opacity-50">
+                    <Send className="w-5 h-5" />
+                    {!isOnline ? 'Commande indisponible hors connexion' : paying ? 'Ouverture du paiement…' : `Payer ${formatFCFA(total)} et commander`}
                   </button>
-
-                  {!delivery.isFree && (
-                    <p className="text-xs text-amber-200">Le paiement en ligne couvre les produits seulement. La livraison se règle à part.</p>
-                  )}
+                  {!delivery.isFree && <p className="text-xs text-amber-200">Le paiement couvre les produits. La livraison se règle à la réception.</p>}
 
                   <div className="flex items-center justify-between text-xs">
                     <button
