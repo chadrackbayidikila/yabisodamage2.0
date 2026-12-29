@@ -81,12 +81,19 @@ export default function AccountButton() {
           <div className="glass rounded-2xl p-5 space-y-2 text-sm">
             <p className="text-white/50">Solde disponible</p>
             <p className="text-3xl font-extrabold">{formatFCFA(account.stats.balance)}</p>
-            <p>Total gagné : {formatFCFA(account.stats.earned)} ({account.stats.dishes} plats)</p>
-            <p>Filleuls : {account.stats.referred}</p>
+            <p>Total gagné : {formatFCFA(account.stats.earned)}</p>
+            <p>Ventes éligibles directes : {account.stats.dishes}</p>
+            <p>Filleuls directs : {account.stats.referred}</p>
+            <div className="border-t border-white/10 pt-3">
+              <p className="mb-2 text-xs font-bold text-white/60">Commissions par génération</p>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                {[1, 2, 3, 4, 5].map((generation) => <div key={generation} className="flex justify-between rounded-lg bg-white/5 px-3 py-2"><span>G{generation}</span><strong>{formatFCFA(account.stats.commissions_by_generation?.[String(generation)] ?? 0)}</strong></div>)}
+              </div>
+            </div>
             <p>Retrait en attente : {formatFCFA(account.stats.pending)} · Déjà payé : {formatFCFA(account.stats.paid)}</p>
             <button type="button" className={main} disabled={busy || account.stats.balance < 2000 || account.stats.pending > 0} onClick={() => void withdraw()}>Demander un retrait (dès 2 000 FCFA)</button>
           </div>
-          <p className="text-xs text-white/50">200 FCFA par plat de la catégorie Plats & Grillades, crédités quand la commande est livrée et payée.</p>
+          <p className="text-xs text-white/50">Les commissions sont calculées sur les produits éligibles et jusqu’à cinq générations. Elles sont créditées uniquement après paiement et livraison de la commande.</p>
           <button type="button" className="text-sm underline text-white/60" onClick={() => void accountClient!.auth.signOut().then(() => setAccount(null))}>Se déconnecter</button>
         </> : <>
           <p className="text-sm text-white/60">Gagnez des commissions en faisant découvrir YA BISO DAMAGE à vos proches.</p>
