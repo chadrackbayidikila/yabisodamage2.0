@@ -169,9 +169,6 @@ export default function CartDrawer() {
       setError(err instanceof Error ? `Erreur technique : ${err.message}` : 'Erreur réseau pendant la connexion à SasPay.');
       setPaying(false);
     }
-    try { localStorage.setItem(`yb-pay-${data.orderId}`, buildMessage()); } catch { /* stockage indisponible */ }
-    track('order');
-    window.location.href = data.url;
   };
 
   const resetForm = () => {
