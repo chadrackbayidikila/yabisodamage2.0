@@ -33,7 +33,16 @@ export default function AccountButton() {
     }
     const { error } = await accountClient.auth.signInWithPassword({ email: loginEmail(form.phone ?? ''), password: form.password ?? '' });
     if (error) setMessage('Numéro ou mot de passe incorrect.');
-    else { await load(); setForm({ city: 'Brazzaville', country: 'Congo' }); }
+    else {
+      let referral = '';
+      try { referral = localStorage.getItem('yb-ref') ?? ''; } catch { /* stockage indisponible */ }
+      if (referral) {
+        const { error: referralError } = await accountClient.rpc('attach_referral_code', { p_code: referral });
+        if (referralError) setMessage(`Connexion réussie, mais le parrainage n’a pas pu être associé : ${referralError.message}`);
+      }
+      await load();
+      setForm({ city: 'Brazzaville', country: 'Congo' });
+    }
     setBusy(false);
   };
 
