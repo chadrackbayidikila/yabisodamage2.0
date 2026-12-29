@@ -338,11 +338,16 @@ export const QUARTIERS = [
 export const PAYMENT_METHODS = [
   { id: 'mtn', label: 'MTN MoMo' },
   { id: 'airtel', label: 'Airtel Money' },
-  { id: 'card', label: 'Carte bancaire (Visa / Mastercard)' },
+  { id: 'orange', label: 'Orange Money' },
+  { id: 'card', label: 'Carte bancaire' },
+  { id: 'wave', label: 'Wave' },
+  { id: 'moov', label: 'Moov Money' },
+  { id: 'crypto', label: 'Crypto / Stablecoin' },
+  { id: 'other', label: 'Autre moyen proposé par SasPay' },
 ];
 
 export function getDeliveryInfo(products: Product[]): DeliveryInfo {
-  // Gratuite uniquement si le panier ne contient que des plats (même règle que le serveur).
+  // Gratuite uniquement si le panier ne contient que des plats.
   const isFree = products.length > 0 && products.every((product) => product.category === 'plats');
 
   return {
