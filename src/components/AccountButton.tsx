@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { User, X } from 'lucide-react';
+import { User, X, Award } from 'lucide-react';
 import { accountClient, loginEmail, type ReferralStats } from '@/lib/account';
 import { formatFCFA } from '@/data/products';
 
@@ -20,18 +20,40 @@ export default function AccountButton() {
     const { data } = await accountClient!.rpc('my_account');
     setAccount((data as Account | null) ?? null);
   };
-  const show = () => { setOpen(true); setMessage(''); if (accountClient) void load(); };
+  const show = async () => {
+    setOpen(true);
+    setMessage('');
+    if (!accountClient) return;
+    let referral = '';
+    try { referral = localStorage.getItem('yb-ref') ?? ''; } catch { /* stockage indisponible */ }
+    const { data: sessionData } = await accountClient.auth.getSession();
+    if (sessionData.session && referral) {
+      await accountClient.rpc('attach_referral_code', { p_code: referral });
+    }
+    await load();
+  };
 
   const submit = async () => {
     if (!accountClient || busy) return;
     setBusy(true); setMessage('');
     if (creating) {
-      const { data, error } = await accountClient.functions.invoke('register-client', { body: { ...form, consent } });
+      let referral = '';
+      try { referral = localStorage.getItem('yb-ref') ?? ''; } catch { /* stockage indisponible */ }
+      const { data, error } = await accountClient.functions.invoke('register-client', { body: { ...form, consent, referral } });
       if (error || data?.error) { setMessage(data?.error ?? 'Inscription impossible. Vérifiez votre connexion.'); setBusy(false); return; }
     }
     const { error } = await accountClient.auth.signInWithPassword({ email: loginEmail(form.phone ?? ''), password: form.password ?? '' });
     if (error) setMessage('Numéro ou mot de passe incorrect.');
-    else { await load(); setForm({ city: 'Brazzaville', country: 'Congo' }); }
+    else {
+      let referral = '';
+      try { referral = localStorage.getItem('yb-ref') ?? ''; } catch { /* stockage indisponible */ }
+      if (referral) {
+        const { error: referralError } = await accountClient.rpc('attach_referral_code', { p_code: referral });
+        if (referralError) setMessage(`Connexion réussie, mais le parrainage n’a pas pu être associé : ${referralError.message}`);
+      }
+      await load();
+      setForm({ city: 'Brazzaville', country: 'Congo' });
+    }
     setBusy(false);
   };
 
@@ -51,6 +73,8 @@ export default function AccountButton() {
   };
 
   const main = 'w-full rounded-xl bg-gradient-to-r from-brand-green to-brand-orange px-4 py-3 text-sm font-bold text-white disabled:opacity-50';
+  const nextTarget = account?.stats.next_grade_target ?? 10;
+  const progress = account ? Math.min(100, Math.round((account.stats.personal_orders_month / nextTarget) * 100)) : 0;
 
   return <>
     <button type="button" onClick={show} aria-label="Mon compte" className="flex items-center rounded-full glass p-2.5 text-brand-gold"><User className="w-5 h-5" /></button>
@@ -67,18 +91,34 @@ export default function AccountButton() {
             <p className="my-2 text-3xl font-extrabold text-brand-gold">{account.code}</p>
             <button type="button" className={main} onClick={() => void share(account.code)}>Partager mon lien</button>
           </div>
+          <div className="glass rounded-2xl p-5 space-y-3">
+            <div className="flex items-center gap-2 text-brand-gold"><Award className="h-5 w-5" /><p className="text-sm font-bold">Mon grade du mois</p></div>
+            <p className="text-2xl font-extrabold">{account.stats.grade}</p>
+            <p className="text-sm text-white/60">{account.stats.personal_orders_month} commande(s) personnelle(s) validée(s) ce mois-ci</p>
+            <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-brand-green to-brand-orange" style={{ width: `${progress}%` }} /></div>
+            <p className="text-xs text-white/50">{account.stats.grade === 'Ambassadeur' ? 'Grade maximum atteint ! Continuez à faire connaître YA BISO DAMAGE.' : `${Math.max(0, nextTarget - account.stats.personal_orders_month)} commande(s) validée(s) pour atteindre le prochain grade.`}</p>
+            <div className="grid grid-cols-4 gap-1 text-center text-[10px] font-bold text-white/50">{['Silver 10', 'Platinum 30', 'Diamant 75', 'Ambassadeur 150'].map((label) => <span key={label} className="rounded-lg bg-white/5 px-1 py-2">{label}</span>)}</div>
+            <p className="text-[11px] leading-5 text-white/40">Seules les commandes payées et livrées comptent. Les commandes annulées, remboursées ou non payées sont exclues. Les ventes des filleuls ne comptent pas dans votre grade.</p>
+          </div>
           <div className="glass rounded-2xl p-5 space-y-2 text-sm">
             <p className="text-white/50">Solde disponible</p>
             <p className="text-3xl font-extrabold">{formatFCFA(account.stats.balance)}</p>
-            <p>Total gagné : {formatFCFA(account.stats.earned)} ({account.stats.dishes} plats)</p>
-            <p>Filleuls : {account.stats.referred}</p>
+            <p>Total gagné : {formatFCFA(account.stats.earned)}</p>
+            <p>Ventes éligibles directes : {account.stats.dishes}</p>
+            <p>Filleuls directs : {account.stats.referred}</p>
+            <div className="border-t border-white/10 pt-3">
+              <p className="mb-2 text-xs font-bold text-white/60">Commissions par génération</p>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                {[1, 2, 3, 4, 5].map((generation) => <div key={generation} className="flex justify-between rounded-lg bg-white/5 px-3 py-2"><span>G{generation}</span><strong>{formatFCFA(account.stats.commissions_by_generation?.[String(generation)] ?? 0)}</strong></div>)}
+              </div>
+            </div>
             <p>Retrait en attente : {formatFCFA(account.stats.pending)} · Déjà payé : {formatFCFA(account.stats.paid)}</p>
             <button type="button" className={main} disabled={busy || account.stats.balance < 2000 || account.stats.pending > 0} onClick={() => void withdraw()}>Demander un retrait (dès 2 000 FCFA)</button>
           </div>
-          <p className="text-xs text-white/50">200 FCFA par plat de la catégorie Plats & Grillades, crédités quand la commande est livrée et payée.</p>
+          <p className="text-xs text-white/50">Les commissions sont calculées sur les produits éligibles et jusqu’à cinq générations. Elles sont créditées uniquement après paiement et livraison de la commande.</p>
           <button type="button" className="text-sm underline text-white/60" onClick={() => void accountClient!.auth.signOut().then(() => setAccount(null))}>Se déconnecter</button>
         </> : <>
-          <p className="text-sm text-white/60">Gagnez 200 FCFA par plat commandé par vos filleuls.</p>
+          <p className="text-sm text-white/60">Gagnez des commissions en faisant découvrir YA BISO DAMAGE à vos proches.</p>
           {FIELDS.filter(([id]) => creating || id === 'phone' || id === 'password').map(([id, label]) =>
             <input key={id} aria-label={label} placeholder={label} type={id === 'password' ? 'password' : id === 'phone' ? 'tel' : 'text'} value={form[id] ?? ''} onChange={(e) => setForm({ ...form, [id]: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-base" />)}
           {creating && <label className="flex gap-2 text-xs text-white/60"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />J’accepte que YA BISO DAMAGE enregistre ces informations pour gérer mon compte et mes paiements.</label>}

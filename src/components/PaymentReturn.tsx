@@ -9,9 +9,10 @@ export default function PaymentReturn() {
   const [tries, setTries] = useState(0);
 
   useEffect(() => {
-    if (!orderId || !supabase || paid || tries >= 12) return;
+    const client = supabase;
+    if (!orderId || !client || paid || tries >= 12) return;
     const timer = window.setTimeout(async () => {
-      const { data } = await supabase.functions.invoke('pay', { body: { action: 'verify', orderId } });
+      const { data } = await client.functions.invoke('pay', { body: { action: 'verify', orderId } });
       if (data?.paid) setPaid(true);
       setTries((n) => n + 1);
     }, tries === 0 ? 500 : 5000);
