@@ -401,6 +401,7 @@ export default function CartDrawer() {
                         <span>{PAYMENT_METHODS.find((p) => p.id === payment)?.label ?? 'Mode de paiement'}</span>
                         <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${showMethods ? 'rotate-180' : ''}`} />
                       </button>
+                      <p className="mt-2 text-xs text-white/45">Le choix définitif du réseau et la confirmation se font sur la page sécurisée SasPay.</p>
                       <div className={`mt-2 grid-cols-1 gap-2 ${showMethods ? 'grid' : 'hidden'}`}>
                         {PAYMENT_METHODS.map((p) => {
                           const Icon = PAYMENT_ICONS[p.id];
