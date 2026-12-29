@@ -43,7 +43,14 @@ export default function CartDrawer() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const unavailable = useUnavailable();
-  const [referral, setReferral] = useState(() => { try { return localStorage.getItem('yb-ref') ?? ''; } catch { return ''; } });
+  const [referral, setReferral] = useState(() => {
+    try {
+      const fromUrl = new URLSearchParams(window.location.search).get('ref') ?? '';
+      const code = fromUrl.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+      if (code) localStorage.setItem('yb-ref', code);
+      return code || localStorage.getItem('yb-ref') || '';
+    } catch { return ''; }
+  });
   const changeReferral = (value: string) => {
     const code = value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
     setReferral(code);
