@@ -338,6 +338,7 @@ export const QUARTIERS = [
 export const PAYMENT_METHODS = [
   { id: 'mtn', label: 'MTN MoMo' },
   { id: 'airtel', label: 'Airtel Money' },
+  { id: 'card', label: 'Carte bancaire (Visa / Mastercard)' },
 ];
 
 export function getDeliveryInfo(products: Product[]): DeliveryInfo {
