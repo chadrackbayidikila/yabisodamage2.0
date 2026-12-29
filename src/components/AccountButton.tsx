@@ -26,7 +26,9 @@ export default function AccountButton() {
     if (!accountClient || busy) return;
     setBusy(true); setMessage('');
     if (creating) {
-      const { data, error } = await accountClient.functions.invoke('register-client', { body: { ...form, consent } });
+      let referral = '';
+      try { referral = localStorage.getItem('yb-ref') ?? ''; } catch { /* stockage indisponible */ }
+      const { data, error } = await accountClient.functions.invoke('register-client', { body: { ...form, consent, referral } });
       if (error || data?.error) { setMessage(data?.error ?? 'Inscription impossible. Vérifiez votre connexion.'); setBusy(false); return; }
     }
     const { error } = await accountClient.auth.signInWithPassword({ email: loginEmail(form.phone ?? ''), password: form.password ?? '' });
