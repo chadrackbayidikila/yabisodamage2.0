@@ -478,8 +478,14 @@ export default function CartDrawer() {
                     </p>
                   )}
 
-                  <button type="button" onClick={() => void payOnline()} disabled={!isOnline || paying} className="w-full rounded-xl bg-brand-gold px-6 py-4 font-display text-sm font-bold text-ink-950 disabled:opacity-50">
-                    {!isOnline ? 'Commande indisponible hors connexion' : paying ? 'Ouverture du paiement…' : 'Payer et commander'}
+                  {total < 200 && (
+                    <p role="status" className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-3 text-xs text-amber-200">
+                      SasPay exige un paiement minimum de 200 FCFA. Pour un panier inférieur, contacte-nous sur WhatsApp pour commander.
+                    </p>
+                  )}
+
+                  <button type="button" onClick={() => void payOnline()} disabled={!isOnline || paying || total < 200} className="w-full rounded-xl bg-brand-gold px-6 py-4 font-display text-sm font-bold text-ink-950 disabled:opacity-50">
+                    {!isOnline ? 'Commande indisponible hors connexion' : total < 200 ? 'Minimum 200 FCFA pour payer en ligne' : paying ? 'Ouverture du paiement…' : 'Payer et commander'}
                   </button>
 
                   {!delivery.isFree && (
