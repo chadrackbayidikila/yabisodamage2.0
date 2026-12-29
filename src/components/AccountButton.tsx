@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { User, X } from 'lucide-react';
+import { User, X, Award } from 'lucide-react';
 import { accountClient, loginEmail, type ReferralStats } from '@/lib/account';
 import { formatFCFA } from '@/data/products';
 
 type Account = { name: string; code: string; stats: ReferralStats };
 const FIELDS = [['name', 'Nom complet'], ['phone', 'Numéro de téléphone'], ['neighborhood', 'Quartier'], ['city', 'Ville'], ['country', 'Pays'], ['password', 'Mot de passe (8 caractères minimum)']] as const;
+const GRADE_TARGETS = [10, 30, 75, 150];
 
 export default function AccountButton() {
   const [open, setOpen] = useState(false);
@@ -51,6 +52,9 @@ export default function AccountButton() {
   };
 
   const main = 'w-full rounded-xl bg-gradient-to-r from-brand-green to-brand-orange px-4 py-3 text-sm font-bold text-white disabled:opacity-50';
+  const gradeIndex = account ? GRADE_TARGETS.findIndex((target) => account.stats.personal_orders_month < target) : -1;
+  const nextTarget = account?.stats.next_grade_target ?? 10;
+  const progress = account ? Math.min(100, Math.round((account.stats.personal_orders_month / nextTarget) * 100)) : 0;
 
   return <>
     <button type="button" onClick={show} aria-label="Mon compte" className="flex items-center rounded-full glass p-2.5 text-brand-gold"><User className="w-5 h-5" /></button>
@@ -67,6 +71,15 @@ export default function AccountButton() {
             <p className="my-2 text-3xl font-extrabold text-brand-gold">{account.code}</p>
             <button type="button" className={main} onClick={() => void share(account.code)}>Partager mon lien</button>
           </div>
+          <div className="glass rounded-2xl p-5 space-y-3">
+            <div className="flex items-center gap-2 text-brand-gold"><Award className="h-5 w-5" /><p className="text-sm font-bold">Mon grade du mois</p></div>
+            <p className="text-2xl font-extrabold">{account.stats.grade}</p>
+            <p className="text-sm text-white/60">{account.stats.personal_orders_month} commande(s) personnelle(s) validée(s) ce mois-ci</p>
+            <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-brand-green to-brand-orange" style={{ width: `${progress}%` }} /></div>
+            <p className="text-xs text-white/50">{account.stats.grade === 'Ambassadeur' ? 'Grade maximum atteint ! Continuez à faire connaître YA BISO DAMAGE.' : `${Math.max(0, nextTarget - account.stats.personal_orders_month)} commande(s) validée(s) pour atteindre le prochain grade.`}</p>
+            <div className="grid grid-cols-4 gap-1 text-center text-[10px] font-bold text-white/50">{['Silver 10', 'Platinum 30', 'Diamant 75', 'Ambassadeur 150'].map((label) => <span key={label} className="rounded-lg bg-white/5 px-1 py-2">{label}</span>)}</div>
+            <p className="text-[11px] leading-5 text-white/40">Seules les commandes payées et livrées comptent. Les commandes annulées, remboursées ou non payées sont exclues. Les ventes des filleuls ne comptent pas dans votre grade.</p>
+          </div>
           <div className="glass rounded-2xl p-5 space-y-2 text-sm">
             <p className="text-white/50">Solde disponible</p>
             <p className="text-3xl font-extrabold">{formatFCFA(account.stats.balance)}</p>
@@ -78,7 +91,7 @@ export default function AccountButton() {
           <p className="text-xs text-white/50">200 FCFA par plat de la catégorie Plats & Grillades, crédités quand la commande est livrée et payée.</p>
           <button type="button" className="text-sm underline text-white/60" onClick={() => void accountClient!.auth.signOut().then(() => setAccount(null))}>Se déconnecter</button>
         </> : <>
-          <p className="text-sm text-white/60">Gagnez 200 FCFA par plat commandé par vos filleuls.</p>
+          <p className="text-sm text-white/60">Gagnez des commissions en faisant découvrir YA BISO DAMAGE à vos proches.</p>
           {FIELDS.filter(([id]) => creating || id === 'phone' || id === 'password').map(([id, label]) =>
             <input key={id} aria-label={label} placeholder={label} type={id === 'password' ? 'password' : id === 'phone' ? 'tel' : 'text'} value={form[id] ?? ''} onChange={(e) => setForm({ ...form, [id]: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-base" />)}
           {creating && <label className="flex gap-2 text-xs text-white/60"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />J’accepte que YA BISO DAMAGE enregistre ces informations pour gérer mon compte et mes paiements.</label>}
