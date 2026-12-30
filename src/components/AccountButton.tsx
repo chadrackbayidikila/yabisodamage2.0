@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { User, X, Award } from 'lucide-react';
 import { accountClient, loginEmail, type ReferralStats } from '@/lib/account';
-import { formatFCFA, WHATSAPP_NUMBER } from '@/data/products';
+import { formatFCFA } from '@/data/products';
 
 type Account = { name: string; code: string; stats: ReferralStats };
 const FIELDS = [['name', 'Nom complet'], ['phone', 'Numéro de téléphone'], ['neighborhood', 'Quartier'], ['city', 'Ville'], ['country', 'Pays'], ['password', 'Mot de passe (8 caractères minimum)']] as const;
@@ -17,6 +17,16 @@ export default function AccountButton() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [newPassword, setNewPassword] = useState('');
+
+  const forgotPassword = async () => {
+    if (!accountClient || busy) return;
+    const phone = form.phone ?? '';
+    if (phone.replace(/\D/g, '').length < 8) { setMessage('Saisissez d’abord votre numéro de téléphone, puis touchez « Mot de passe oublié ».'); return; }
+    setBusy(true); setMessage('');
+    const { error } = await accountClient.rpc('request_password_help', { p_phone: phone });
+    setMessage(error ? 'Demande non envoyée. Réessayez dans un instant.' : 'Un membre de l’équipe YA BISO DAMAGE va vous contacter très bientôt. Merci !');
+    setBusy(false);
+  };
 
   const changePassword = async () => {
     if (newPassword.length < 8 || newPassword.length > 72) { setMessage('Le mot de passe doit avoir au moins 8 caractères.'); return; }
@@ -164,7 +174,7 @@ export default function AccountButton() {
           {creating && sponsorLocked && <p className="text-xs text-white/50">ID de parrainage rempli automatiquement par votre lien.</p>}
           {creating && <label className="flex gap-2 text-xs text-white/60"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />J’accepte que YA BISO DAMAGE enregistre ces informations pour gérer mon compte et mes paiements, et j’accepte des frais de service de 10 % sur chaque retrait.</label>}
           <button type="button" className={main} disabled={busy} onClick={() => void submit()}>{busy ? 'Patientez…' : creating ? 'Créer mon compte' : 'Me connecter'}</button>
-          {!creating && <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Bonjour YA BISO DAMAGE, j’ai oublié le mot de passe de mon compte${form.phone ? ` (numéro ${form.phone})` : ''}.`)}`} target="_blank" rel="noreferrer" className="block text-center text-sm underline text-brand-gold">Mot de passe oublié ?</a>}
+          {!creating && <button type="button" disabled={busy} onClick={() => void forgotPassword()} className="w-full text-center text-sm underline text-brand-gold disabled:opacity-50">Mot de passe oublié ?</button>}
           <button type="button" className="w-full text-sm underline text-white/70" onClick={() => { setCreating(!creating); setMessage(''); }}>{creating ? 'J’ai déjà un compte' : 'Créer un compte'}</button>
         </>}
         {message && <p role="status" className="text-sm text-amber-300">{message}</p>}
