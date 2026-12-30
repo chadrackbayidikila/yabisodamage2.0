@@ -13,6 +13,7 @@ export default function AccountButton() {
   const [account, setAccount] = useState<Account | null>(null);
   const [form, setForm] = useState<Record<string, string>>({ city: 'Brazzaville', country: 'Congo' });
   const [consent, setConsent] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -58,6 +59,7 @@ export default function AccountButton() {
   };
 
   const withdraw = async () => {
+    setConfirming(false);
     setBusy(true);
     const { error } = await accountClient!.rpc('request_withdrawal');
     setMessage(error ? error.message : 'Demande de retrait envoyée.');
@@ -113,15 +115,23 @@ export default function AccountButton() {
               </div>
             </div>
             <p>Retrait en attente : {formatFCFA(account.stats.pending)} · Déjà payé : {formatFCFA(account.stats.paid)}</p>
-            <button type="button" className={main} disabled={busy || account.stats.balance < 2000 || account.stats.pending > 0} onClick={() => void withdraw()}>Demander un retrait (dès 2 000 FCFA)</button>
+            <button type="button" className={main} disabled={busy || account.stats.balance < 2000 || account.stats.pending > 0} onClick={() => setConfirming(true)}>Demander un retrait (dès 2 000 FCFA)</button>
+            <p className="text-xs text-white/50">Frais de service YA BISO : 10 % retenus sur chaque retrait.</p>
+            {confirming && <div className="space-y-2 rounded-xl border border-brand-gold/40 p-3">
+              <p>Demande : {formatFCFA(account.stats.balance)}</p>
+              <p>Frais de service (10 %) : {formatFCFA(Math.round(account.stats.balance * 0.1))}</p>
+              <p className="font-bold text-brand-gold">Vous recevrez : {formatFCFA(account.stats.balance - Math.round(account.stats.balance * 0.1))}</p>
+              <button type="button" className={main} disabled={busy} onClick={() => void withdraw()}>Confirmer le retrait</button>
+              <button type="button" className="w-full text-sm underline text-white/60" onClick={() => setConfirming(false)}>Annuler</button>
+            </div>}
           </div>
-          <p className="text-xs text-white/50">Les commissions sont calculées sur les produits éligibles et jusqu’à cinq générations. Elles sont créditées uniquement après paiement et livraison de la commande.</p>
+          <p className="text-xs text-white/50">Les commissions sont calculées sur les produits éligibles et jusqu’à cinq générations. Elles sont créditées uniquement après paiement et livraison de la commande. Des frais de service de 10 % sont retenus sur chaque retrait.</p>
           <button type="button" className="text-sm underline text-white/60" onClick={() => void accountClient!.auth.signOut().then(() => setAccount(null))}>Se déconnecter</button>
         </> : <>
           <p className="text-sm text-white/60">Gagnez des commissions en faisant découvrir YA BISO DAMAGE à vos proches.</p>
           {FIELDS.filter(([id]) => creating || id === 'phone' || id === 'password').map(([id, label]) =>
             <input key={id} aria-label={label} placeholder={label} type={id === 'password' ? 'password' : id === 'phone' ? 'tel' : 'text'} value={form[id] ?? ''} onChange={(e) => setForm({ ...form, [id]: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-base" />)}
-          {creating && <label className="flex gap-2 text-xs text-white/60"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />J’accepte que YA BISO DAMAGE enregistre ces informations pour gérer mon compte et mes paiements.</label>}
+          {creating && <label className="flex gap-2 text-xs text-white/60"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />J’accepte que YA BISO DAMAGE enregistre ces informations pour gérer mon compte et mes paiements, et j’accepte des frais de service de 10 % sur chaque retrait.</label>}
           <button type="button" className={main} disabled={busy} onClick={() => void submit()}>{busy ? 'Patientez…' : creating ? 'Créer mon compte' : 'Me connecter'}</button>
           <button type="button" className="w-full text-sm underline text-white/70" onClick={() => { setCreating(!creating); setMessage(''); }}>{creating ? 'J’ai déjà un compte' : 'Créer un compte'}</button>
         </>}

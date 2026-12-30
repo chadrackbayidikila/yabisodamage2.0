@@ -4,7 +4,7 @@ import { formatFCFA } from '@/data/products';
 import type { ReferralStats } from '@/lib/account';
 
 type Row = { id: string; name: string; phone: string; neighborhood: string; city: string; country: string; code: string; stats: ReferralStats };
-type Withdrawal = { id: string; user_id: string; amount: number; status: string };
+type Withdrawal = { id: string; user_id: string; amount: number; fee: number; status: string };
 
 export default function AdminReferrals() {
   const [accounts, setAccounts] = useState<Row[]>([]);
@@ -14,7 +14,7 @@ export default function AdminReferrals() {
   const load = async () => {
     const [a, w] = await Promise.all([
       supabase!.rpc('admin_accounts'),
-      supabase!.from('withdrawals').select('id,user_id,amount,status').eq('status', 'pending').order('created_at'),
+      supabase!.from('withdrawals').select('id,user_id,amount,fee,status').eq('status', 'pending').order('created_at'),
     ]);
     if (a.error || w.error) { setError('Impossible de charger les parrains.'); return; }
     setAccounts(a.data as Row[]); setRequests(w.data as Withdrawal[]);
@@ -32,7 +32,7 @@ export default function AdminReferrals() {
     <article className="glass rounded-2xl p-5 space-y-3 text-sm">
       <h2 className="font-display text-xl font-bold">Retraits à payer ({requests.length})</h2>
       {requests.map((r) => { const who = accounts.find((a) => a.id === r.user_id); return <div key={r.id} className="space-y-2 border-t border-white/10 pt-3">
-        <p>{who?.name} · {who?.phone} · <b>{formatFCFA(r.amount)}</b></p>
+        <p>{who?.name} · {who?.phone} · <b>À envoyer : {formatFCFA(r.amount - r.fee)}</b> <span className="text-white/50">(demande {formatFCFA(r.amount)}, frais {formatFCFA(r.fee)})</span></p>
         <div className="flex gap-2">
           <button type="button" onClick={() => void decide(r.id, 'paid')} className="rounded-lg bg-emerald-500/15 px-3 py-2 font-bold text-emerald-300">Marquer payé</button>
           <button type="button" onClick={() => void decide(r.id, 'rejected')} className="rounded-lg bg-red-500/15 px-3 py-2 font-bold text-red-300">Refuser</button>
