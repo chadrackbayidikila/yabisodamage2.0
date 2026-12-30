@@ -248,8 +248,8 @@ export default function Menu() {
             className="fixed inset-x-0 bottom-0 z-[45] border-t border-white/15 bg-ink-950/95 backdrop-blur-xl"
             style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 45, backgroundColor: '#0b1711', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
           >
-            <div className="mx-auto flex max-w-xl items-center gap-1 px-1.5 py-2">
-            <div className="grid min-w-0 flex-1 grid-cols-6">
+            <div className="mx-auto flex max-w-xl items-center gap-3 px-3 py-2">
+            <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {CATEGORIES.map((cat) => {
                 const Icon = categoryIcons[cat.id];
                 const isActive = active === cat.id;
@@ -261,7 +261,7 @@ export default function Menu() {
                     aria-pressed={isActive}
                     aria-label={cat.label}
                     onClick={() => selectCategory(cat.id)}
-                    className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-0 py-1 text-[10px] font-semibold transition-colors ${isActive ? 'bg-gradient-to-r from-brand-green to-brand-orange text-white' : 'text-white/65 hover:text-white'}`}
+                    className={`flex min-h-12 min-w-[4.5rem] shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 text-xs font-semibold transition-colors ${isActive ? 'bg-gradient-to-r from-brand-green to-brand-orange text-white' : 'text-white/65 hover:text-white'}`}
                   >
                     <Icon className="h-5 w-5" aria-hidden="true" />
                     <span>{label}</span>
@@ -269,7 +269,7 @@ export default function Menu() {
                 );
               })}
             </div>
-              <button type="button" aria-label="Rechercher" onClick={() => setSearching(true)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white">
+              <button type="button" aria-label="Rechercher" onClick={() => setSearching(true)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-green to-brand-orange text-white shadow-lg shadow-brand-green/30">
                 <SearchIcon className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
