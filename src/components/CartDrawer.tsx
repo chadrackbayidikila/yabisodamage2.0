@@ -449,6 +449,11 @@ export default function CartDrawer() {
                       </div>
                       <p className="mt-1 pl-6 text-xs text-white/55">{delivery.helper}</p>
                     </div>
+                    <p className="text-xs text-white/70">
+                      {lines.some((l) => l.product.id === 20) ? 'Gâteau événementiel : sur commande, nous convenons de la date avec vous.'
+                        : lines.some((l) => l.product.category === 'patisserie') ? 'Délai : livré en 3 h (préparation de la pâtisserie).'
+                        : 'Délai : livraison en 45 min.'}
+                    </p>
                     <div className="flex justify-between font-display text-lg font-extrabold text-white pt-1">
                       <span>{delivery.isFree ? 'Total' : 'Total hors livraison'}</span>
                       <span className="text-gradient-brand animate-gradient-x">
