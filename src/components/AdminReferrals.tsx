@@ -14,6 +14,19 @@ export default function AdminReferrals() {
   const [busy, setBusy] = useState(false);
   const [temp, setTemp] = useState<{ id: string; password: string } | null>(null);
 
+  const [editing, setEditing] = useState('');
+  const [phone, setPhone] = useState('');
+
+  const changePhone = async (id: string) => {
+    if (phone.replace(/\D/g, '').length < 8) { setError('Numéro invalide.'); return; }
+    setBusy(true); setError(''); setTemp(null);
+    const { data, error: changeError } = await supabase!.functions.invoke('change-phone', { body: { user_id: id, phone } });
+    setBusy(false);
+    if (changeError || !data?.ok) { setError(data?.error ?? 'Changement impossible. Reconnectez-vous puis réessayez.'); return; }
+    setEditing(''); setPhone('');
+    await load();
+  };
+
   const reset = async (id: string) => {
     setBusy(true); setError(''); setTemp(null);
     const { data, error: resetError } = await supabase!.functions.invoke('reset-password', { body: { user_id: id } });
@@ -73,6 +86,15 @@ export default function AdminReferrals() {
             <button type="button" onClick={() => setAsking('')} className="px-3 py-2 underline text-white/60">Annuler</button>
           </div>
         </div> : <button type="button" onClick={() => setAsking(a.id)} className="mt-2 rounded-lg bg-white/10 px-3 py-2 font-bold">Réinitialiser le mot de passe</button>}
+        {editing === a.id ? <div className="mt-2 space-y-2 rounded-xl border border-brand-gold/40 p-3">
+          <p>Avez-vous vérifié l’identité du client ? Il se connectera avec le nouveau numéro et le même mot de passe.</p>
+          <input type="tel" aria-label="Nouveau numéro" placeholder="Nouveau numéro" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-base" />
+          {error && <p role="alert" className="text-amber-300">{error}</p>}
+          <div className="flex gap-2">
+            <button type="button" disabled={busy || !phone} onClick={() => void changePhone(a.id)} className="rounded-lg bg-emerald-500/15 px-3 py-2 font-bold text-emerald-300 disabled:opacity-50">{busy ? 'Patientez…' : 'Enregistrer'}</button>
+            <button type="button" onClick={() => { setEditing(''); setError(''); }} className="px-3 py-2 underline text-white/60">Annuler</button>
+          </div>
+        </div> : <button type="button" onClick={() => { setEditing(a.id); setPhone(''); setError(''); }} className="ml-2 mt-2 rounded-lg bg-white/10 px-3 py-2 font-bold">Changer le numéro</button>}
       </div>)}
     </article>
   </section>;
