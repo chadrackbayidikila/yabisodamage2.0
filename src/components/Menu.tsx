@@ -135,6 +135,16 @@ export default function Menu() {
   const unavailable = useUnavailable();
   const sectionRef = useRef<HTMLElement>(null);
   const [barVisible, setBarVisible] = useState(true);
+  const [atFooter, setAtFooter] = useState(false);
+
+  // La barre disparaît dès que le bas de page est à l’écran.
+  useEffect(() => {
+    const footer = document.querySelector('footer');
+    if (!footer) return;
+    const observer = new IntersectionObserver(([entry]) => setAtFooter(entry.isIntersecting));
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     let lastY = Math.max(0, window.scrollY);
@@ -225,7 +235,7 @@ export default function Menu() {
       </div>
       {createPortal(
       <AnimatePresence initial={false}>
-        {barVisible && (
+        {barVisible && !atFooter && (
           <motion.nav
             aria-label="Catégories du menu"
             initial={false}
