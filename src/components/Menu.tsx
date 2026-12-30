@@ -232,8 +232,8 @@ export default function Menu() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
-            className="fixed inset-x-0 bottom-0 z-[9999] border-t border-white/15 bg-ink-950/95 backdrop-blur-xl"
-            style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 9999, backgroundColor: '#0b1711', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+            className="fixed inset-x-0 bottom-0 z-[45] border-t border-white/15 bg-ink-950/95 backdrop-blur-xl"
+            style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 45, backgroundColor: '#0b1711', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
           >
             <div className="mx-auto grid max-w-xl grid-cols-6 gap-1 px-2 py-2">
               {CATEGORIES.map((cat) => {
