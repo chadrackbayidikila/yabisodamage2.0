@@ -16,6 +16,13 @@ export default function AccountButton() {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [sponsor, setSponsor] = useState('');
+  const [sponsorLocked, setSponsorLocked] = useState(false);
+
+  const changeSponsor = (value: string) => {
+    const code = value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+    setSponsor(code);
+  };
 
   const load = async () => {
     const { data } = await accountClient!.rpc('my_account');
@@ -24,9 +31,11 @@ export default function AccountButton() {
   const show = async () => {
     setOpen(true);
     setMessage('');
-    if (!accountClient) return;
     let referral = '';
     try { referral = localStorage.getItem('yb-ref') ?? ''; } catch { /* stockage indisponible */ }
+    setSponsor(referral);
+    setSponsorLocked(/^YB[A-Z0-9]{6}$/.test(referral));
+    if (!accountClient) return;
     const { data: sessionData } = await accountClient.auth.getSession();
     if (sessionData.session && referral) {
       await accountClient.rpc('attach_referral_code', { p_code: referral });
@@ -37,7 +46,12 @@ export default function AccountButton() {
   const submit = async () => {
     if (!accountClient || busy) return;
     setBusy(true); setMessage('');
+    if (creating && sponsor && !/^YB[A-Z0-9]{6}$/.test(sponsor)) {
+      setMessage('ID de parrainage incorrect (exemple : YB1A2B3C). Corrigez-le ou effacez-le.'); setBusy(false); return;
+    }
     if (creating) {
+      // Mémorisé seulement à l’envoi : une saisie inachevée ne doit pas verrouiller le champ.
+      try { localStorage.setItem('yb-ref', sponsor); } catch { /* stockage indisponible */ }
       let referral = '';
       try { referral = localStorage.getItem('yb-ref') ?? ''; } catch { /* stockage indisponible */ }
       const { data, error } = await accountClient.functions.invoke('register-client', { body: { ...form, consent, referral } });
@@ -131,6 +145,8 @@ export default function AccountButton() {
           <p className="text-sm text-white/60">Gagnez des commissions en faisant découvrir YA BISO DAMAGE à vos proches.</p>
           {FIELDS.filter(([id]) => creating || id === 'phone' || id === 'password').map(([id, label]) =>
             <input key={id} aria-label={label} placeholder={label} type={id === 'password' ? 'password' : id === 'phone' ? 'tel' : 'text'} value={form[id] ?? ''} onChange={(e) => setForm({ ...form, [id]: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-base" />)}
+          {creating && <input aria-label="ID de parrainage" placeholder="ID de parrainage (facultatif)" readOnly={sponsorLocked} autoCapitalize="characters" value={sponsor} onChange={(e) => changeSponsor(e.target.value)} className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-base" />}
+          {creating && sponsorLocked && <p className="text-xs text-white/50">ID de parrainage rempli automatiquement par votre lien.</p>}
           {creating && <label className="flex gap-2 text-xs text-white/60"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />J’accepte que YA BISO DAMAGE enregistre ces informations pour gérer mon compte et mes paiements, et j’accepte des frais de service de 10 % sur chaque retrait.</label>}
           <button type="button" className={main} disabled={busy} onClick={() => void submit()}>{busy ? 'Patientez…' : creating ? 'Créer mon compte' : 'Me connecter'}</button>
           <button type="button" className="w-full text-sm underline text-white/70" onClick={() => { setCreating(!creating); setMessage(''); }}>{creating ? 'J’ai déjà un compte' : 'Créer un compte'}</button>
