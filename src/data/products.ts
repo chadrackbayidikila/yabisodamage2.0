@@ -360,3 +360,9 @@ export function getDeliveryInfo(products: Product[]): DeliveryInfo {
 export function formatFCFA(amount: number): string {
   return `${amount.toLocaleString('fr-FR')} FCFA`;
 }
+
+// Délai annoncé au client. Le gâteau événementiel (n° 20) se commande à l’avance.
+export const prepDelay = (product: Product) =>
+  product.id === 20 ? 'Sur commande'
+    : product.category === 'patisserie' ? 'Livré en 3 h (préparation)'
+    : 'Livraison en 45 min';
