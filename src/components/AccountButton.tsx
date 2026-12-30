@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { User, X, Award } from 'lucide-react';
 import { accountClient, loginEmail, type ReferralStats } from '@/lib/account';
-import { formatFCFA } from '@/data/products';
+import { formatFCFA, WHATSAPP_NUMBER } from '@/data/products';
 
 type Account = { name: string; code: string; stats: ReferralStats };
 const FIELDS = [['name', 'Nom complet'], ['phone', 'Numéro de téléphone'], ['neighborhood', 'Quartier'], ['city', 'Ville'], ['country', 'Pays'], ['password', 'Mot de passe (8 caractères minimum)']] as const;
@@ -16,6 +16,16 @@ export default function AccountButton() {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+
+  const changePassword = async () => {
+    if (newPassword.length < 8 || newPassword.length > 72) { setMessage('Le mot de passe doit avoir au moins 8 caractères.'); return; }
+    setBusy(true);
+    const { error } = await accountClient!.auth.updateUser({ password: newPassword });
+    setMessage(error ? 'Changement impossible. Reconnectez-vous puis réessayez.' : 'Mot de passe changé.');
+    if (!error) setNewPassword('');
+    setBusy(false);
+  };
   const [sponsor, setSponsor] = useState('');
   const [sponsorLocked, setSponsorLocked] = useState(false);
 
@@ -140,6 +150,11 @@ export default function AccountButton() {
             </div>}
           </div>
           <p className="text-xs text-white/50">Les commissions sont calculées sur les produits éligibles et jusqu’à cinq générations. Elles sont créditées uniquement après paiement et livraison de la commande. Des frais de service de 10 % sont retenus sur chaque retrait.</p>
+          <div className="glass space-y-2 rounded-2xl p-5">
+            <p className="text-sm font-bold">Changer mon mot de passe</p>
+            <input type="password" aria-label="Nouveau mot de passe" placeholder="Nouveau mot de passe (8 caractères minimum)" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-base" />
+            <button type="button" className={main} disabled={busy || !newPassword} onClick={() => void changePassword()}>Enregistrer</button>
+          </div>
           <button type="button" className="text-sm underline text-white/60" onClick={() => void accountClient!.auth.signOut().then(() => setAccount(null))}>Se déconnecter</button>
         </> : <>
           <p className="text-sm text-white/60">Gagnez des commissions en faisant découvrir YA BISO DAMAGE à vos proches.</p>
@@ -149,6 +164,7 @@ export default function AccountButton() {
           {creating && sponsorLocked && <p className="text-xs text-white/50">ID de parrainage rempli automatiquement par votre lien.</p>}
           {creating && <label className="flex gap-2 text-xs text-white/60"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />J’accepte que YA BISO DAMAGE enregistre ces informations pour gérer mon compte et mes paiements, et j’accepte des frais de service de 10 % sur chaque retrait.</label>}
           <button type="button" className={main} disabled={busy} onClick={() => void submit()}>{busy ? 'Patientez…' : creating ? 'Créer mon compte' : 'Me connecter'}</button>
+          {!creating && <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Bonjour YA BISO DAMAGE, j’ai oublié le mot de passe de mon compte${form.phone ? ` (numéro ${form.phone})` : ''}.`)}`} target="_blank" rel="noreferrer" className="block text-center text-sm underline text-brand-gold">Mot de passe oublié ?</a>}
           <button type="button" className="w-full text-sm underline text-white/70" onClick={() => { setCreating(!creating); setMessage(''); }}>{creating ? 'J’ai déjà un compte' : 'Créer un compte'}</button>
         </>}
         {message && <p role="status" className="text-sm text-amber-300">{message}</p>}

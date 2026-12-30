@@ -10,6 +10,24 @@ export default function AdminReferrals() {
   const [accounts, setAccounts] = useState<Row[]>([]);
   const [requests, setRequests] = useState<Withdrawal[]>([]);
   const [error, setError] = useState('');
+  const [asking, setAsking] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [temp, setTemp] = useState<{ id: string; password: string } | null>(null);
+
+  const reset = async (id: string) => {
+    setBusy(true); setError(''); setTemp(null);
+    const { data, error: resetError } = await supabase!.functions.invoke('reset-password', { body: { user_id: id } });
+    setBusy(false); setAsking('');
+    if (resetError || !data?.password) setError('Réinitialisation impossible. Reconnectez-vous puis réessayez.');
+    else setTemp({ id, password: data.password });
+  };
+
+  const whatsapp = (a: Row, password: string) => {
+    const digits = a.phone.replace(/\D/g, '').replace(/^00/, '');
+    const number = digits.length === 9 && digits.startsWith('0') ? `242${digits}` : digits;
+    const text = `YA BISO DAMAGE : votre mot de passe temporaire est ${password}. Connectez-vous puis changez-le dans votre compte.`;
+    return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+  };
 
   const load = async () => {
     const [a, w] = await Promise.all([
@@ -45,6 +63,16 @@ export default function AdminReferrals() {
         <p className="font-bold">{a.name} · <span className="text-brand-gold">{a.code}</span></p>
         <p className="text-white/60">{a.phone} · {a.neighborhood}, {a.city}, {a.country}</p>
         <p>Filleuls : {a.stats.referred} · Gagné : {formatFCFA(a.stats.earned)} · Solde : {formatFCFA(a.stats.balance)}</p>
+        {temp?.id === a.id ? <div className="mt-2 space-y-2 rounded-xl border border-brand-gold/40 p-3">
+          <p>Mot de passe temporaire : <b className="select-all text-brand-gold">{temp.password}</b></p>
+          <a href={whatsapp(a, temp.password)} target="_blank" rel="noreferrer" className="inline-block rounded-lg bg-emerald-500/15 px-3 py-2 font-bold text-emerald-300">Envoyer au {a.phone}</a>
+        </div> : asking === a.id ? <div className="mt-2 space-y-2 rounded-xl border border-red-400/40 p-3">
+          <p>Avez-vous vérifié que la demande vient bien du {a.phone} ? L’ancien mot de passe ne marchera plus.</p>
+          <div className="flex gap-2">
+            <button type="button" disabled={busy} onClick={() => void reset(a.id)} className="rounded-lg bg-red-500/15 px-3 py-2 font-bold text-red-300 disabled:opacity-50">{busy ? 'Patientez…' : 'Oui, réinitialiser'}</button>
+            <button type="button" onClick={() => setAsking('')} className="px-3 py-2 underline text-white/60">Annuler</button>
+          </div>
+        </div> : <button type="button" onClick={() => setAsking(a.id)} className="mt-2 rounded-lg bg-white/10 px-3 py-2 font-bold">Réinitialiser le mot de passe</button>}
       </div>)}
     </article>
   </section>;
