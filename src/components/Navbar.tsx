@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Download, Share, ShoppingBag, X } from 'lucide-react';
+import { Download, Share, ShoppingBag, X, Search } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { install } from '@/pwa';
 import AccountButton from '@/components/AccountButton';
@@ -115,7 +115,7 @@ export default function Navbar() {
               ))}
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               {!isInstalled && (
                 <motion.button
                   whileTap={{ scale: 0.94 }}
@@ -124,9 +124,13 @@ export default function Navbar() {
                   aria-label="Installer l’application YA BISO DAMAGE"
                 >
                   <Download className="w-4 h-4 shrink-0" />
-                  <span className="whitespace-nowrap">Installer l’application</span>
+                  <span className="hidden sm:inline whitespace-nowrap">Installer l’application</span>
                 </motion.button>
               )}
+
+              <button type="button" onClick={() => window.dispatchEvent(new Event('yb-search'))} aria-label="Rechercher" className="flex items-center rounded-full glass p-2.5 text-brand-gold">
+                <Search className="w-5 h-5" />
+              </button>
 
               <AccountButton />
 
