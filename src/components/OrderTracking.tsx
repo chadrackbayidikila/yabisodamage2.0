@@ -18,7 +18,7 @@ function FloatingButton({ onTap }: { onTap: () => void }) {
       const saved = JSON.parse(localStorage.getItem(PLACE) ?? 'null');
       if (saved && typeof saved.y === 'number') return saved;
     } catch { /* stockage indisponible */ }
-    return { right: false, y: 0.8 }; // y : part de la hauteur de l'écran
+    return { right: false, y: 0.14 }; // visible en haut dès la première commande
   });
   const [free, setFree] = useState<{ x: number; y: number } | null>(null);
   const [, redraw] = useState(0);
