@@ -12,19 +12,17 @@ Deno.serve(async (req) => {
   if (!keys) return out({ error: 'Push indisponible' }, 503);
   webpush.setVapidDetails('mailto:chadrackbayidikila150@gmail.com', keys.public_key, keys.private_key);
   const owner = async () => {
-    const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+    const token = (req.headers.get('Authorization') || '').replace(/^Bearer\\s+/i, '');
     if (!token) return false;
     const { data, error } = await db.auth.getUser(token);
     return !error && data.user?.email?.toLowerCase() === 'chadrackbayidikila150@gmail.com';
   };
   const send = (sub: unknown, title: string, body: string, url = '/') =>
     webpush.sendNotification(sub as never, JSON.stringify({ title, body, url }), { TTL: 3600, urgency: 'high' });
-
   async function dispatch(id: string) {
     const stale = new Date(Date.now() - 120000).toISOString();
     const { data: event } = await db.from('notification_outbox')
-      .update({ locked_at: new Date().toISOString() })
-      .eq('id', id).is('sent_at', null)
+      .update({ locked_at: new Date().toISOString() }).eq('id', id).is('sent_at', null)
       .or(`locked_at.is.null,locked_at.lt.${stale}`)
       .select('id,audience,order_id,title,body').maybeSingle();
     if (!event) return false;
@@ -40,7 +38,8 @@ Deno.serve(async (req) => {
       await db.from('notification_outbox').update({ locked_at: null }).eq('id', event.id).is('sent_at', null);
       return false;
     }
-    const results = await Promise.allSettled(targets.map((x) => send(x.subscription, event.title, event.body)));
+    const targetUrl = event.audience === 'admin' ? '/#admin' : '/';
+    const results = await Promise.allSettled(targets.map((x) => send(x.subscription, event.title, event.body, targetUrl)));
     const delivered = results.filter((x) => x.status === 'fulfilled').length;
     for (let i = 0; i < results.length; i++) {
       const result = results[i];
@@ -56,7 +55,6 @@ Deno.serve(async (req) => {
     }).eq('id', event.id);
     return delivered > 0;
   }
-
   if (b.action === 'key') return out({ key: keys.public_key });
   if (b.action === 'admin-subscribe') {
     if (!(await owner())) return out({ error: 'Accès refusé' }, 403);
