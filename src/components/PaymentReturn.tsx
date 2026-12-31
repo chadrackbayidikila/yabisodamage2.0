@@ -24,6 +24,7 @@ export default function PaymentReturn() {
       const { data } = await supabase.functions.invoke('pay', { body: { action: 'verify', orderId } });
       if (data?.paid) {
         setPaid(true);
+        try { localStorage.setItem('yb-order', orderId); window.dispatchEvent(new Event('yb-order')); } catch { /* stockage indisponible */ }
         let saved = '';
         try { saved = localStorage.getItem(`yb-pay-${orderId}`) ?? ''; } catch { /* stockage indisponible */ }
         const text = `${saved || 'Bonjour, voici ma commande YA BISO DAMAGE.'}\n\nRéférence : ${orderId.slice(0, 8)}\n✅ Payé en ligne`;
