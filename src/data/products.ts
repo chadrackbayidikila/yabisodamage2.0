@@ -482,6 +482,7 @@ export const PAYMENT_METHODS = [
 
 // La livraison est payante pour toutes les commandes.
 export function getDeliveryInfo(_products: Product[]): DeliveryInfo {
+  void _products;
   return {
     isFree: false,
     label: 'Livraison : À calculer selon le quartier',
