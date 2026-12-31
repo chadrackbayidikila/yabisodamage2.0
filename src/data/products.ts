@@ -404,7 +404,7 @@ export const PRODUCTS: Product[] = [
     name: 'Salade composée',
     description: 'Préparé par Les délices de Jolvie',
     price: 2099,
-    image: '/IMG_1528.jpeg',
+    image: '/images/jolvie-salade.webp',
     category: 'plats',
     partner: JOLVIE,
   },
@@ -447,10 +447,10 @@ export const PRODUCTS: Product[] = [
   {
     id: 44,
     name: 'Yaourt',
-    description: 'Yaourt des délices de Jolvie',
-    price: 699,
+    description: 'Boisson des délices de Jolvie',
+    price: 100,
     image: 'https://images.pexels.com/photos/7828569/pexels-photo-7828569.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    category: 'yaourts',
+    category: 'boissons',
     partner: JOLVIE,
   },
 ];
@@ -496,5 +496,6 @@ export function formatFCFA(amount: number): string {
 // Délai annoncé au client. Le gâteau événementiel (n° 20) se commande à l’avance.
 export const prepDelay = (product: Product) =>
   product.id === 20 ? 'Sur commande'
+    : product.partner === JOLVIE && product.category === 'plats' ? 'Sur réservation'
     : product.category === 'patisserie' ? 'Livré en 3 h (préparation)'
     : 'Livraison en 45 min';
