@@ -28,8 +28,9 @@ export default function PaymentReturn() {
 
   useEffect(() => {
     if (!orderId || !supabase || paid || failed || cashOnDelivery || tries >= 45) return;
+    const client = supabase;
     const timer = window.setTimeout(async () => {
-      const { data } = await supabase.functions.invoke('pay', { body: { action: 'verify', orderId } });
+      const { data } = await client.functions.invoke('pay', { body: { action: 'verify', orderId } });
       if (data?.paid) {
         setPaid(true);
         try { localStorage.setItem('yb-order', orderId); window.dispatchEvent(new Event('yb-order')); } catch { /* stockage indisponible */ }
