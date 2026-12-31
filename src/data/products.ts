@@ -477,10 +477,12 @@ export const PAYMENT_METHODS = [
   { id: 'moov', label: 'Moov Money' },
   { id: 'crypto', label: 'Crypto / Stablecoin' },
   { id: 'other', label: 'Autre moyen proposé par SasPay' },
+  { id: 'cash_on_delivery', label: 'Paiement à la livraison (espèces)' },
 ];
 
 // La livraison est payante pour toutes les commandes.
 export function getDeliveryInfo(_products: Product[]): DeliveryInfo {
+  void _products;
   return {
     isFree: false,
     label: 'Livraison : À calculer selon le quartier',

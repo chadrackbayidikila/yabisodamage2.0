@@ -35,6 +35,7 @@ type GeoState =
 const PAYMENT_ICONS: Record<string, typeof Banknote> = {
   mtn: Smartphone, airtel: Smartphone, orange: Smartphone, card: CreditCard,
   wave: Smartphone, moov: Smartphone, crypto: Banknote, other: Banknote,
+  cash_on_delivery: Banknote,
 };
 
 export default function CartDrawer() {
@@ -158,7 +159,7 @@ export default function CartDrawer() {
     }
     // Paiement direct : le client reste sur le site.
     setPaying(false);
-    window.dispatchEvent(new CustomEvent('yb-pay', { detail: data.orderId }));
+    window.dispatchEvent(new CustomEvent('yb-pay', { detail: { orderId: data.orderId, cashOnDelivery: payment === 'cash_on_delivery' } }));
   };
 
   const resetForm = () => {
@@ -443,7 +444,7 @@ export default function CartDrawer() {
                           );
                         })}
                       </div>}
-                      <p className="mt-2 text-xs text-white/45">La disponibilité dépend de votre pays. Vous confirmez votre choix sur la page SasPay.</p>
+                      {payment === 'cash_on_delivery' ? <p className="mt-2 text-xs text-emerald-200">Aucun paiement en ligne : réglez le montant des produits en espèces à la réception. Les frais de livraison restent à régler séparément au livreur.</p> : <p className="mt-2 text-xs text-white/45">La disponibilité dépend de votre pays. Vous confirmez votre choix sur la page SasPay.</p>}
                     </div>
                   </div>
 
@@ -507,9 +508,9 @@ export default function CartDrawer() {
 
                   <button type="button" onClick={() => void payOnline()} disabled={!isOnline || paying} className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-brand-green via-emerald-600 to-brand-orange px-6 py-4 font-display text-sm font-bold text-white disabled:opacity-50">
                     <Send className="w-5 h-5" />
-                    {!isOnline ? 'Commande indisponible hors connexion' : paying ? 'Envoi de la demande…' : `Payer ${formatFCFA(total)} et commander`}
+                    {!isOnline ? 'Commande indisponible hors connexion' : paying ? 'Envoi de la demande…' : payment === 'cash_on_delivery' ? `Commander – ${formatFCFA(total)} à la livraison` : `Payer ${formatFCFA(total)} et commander`}
                   </button>
-                  {!delivery.isFree && <p className="text-xs text-amber-200">Le paiement couvre les produits. La livraison se règle à la réception.</p>}
+                  {!delivery.isFree && <p className="text-xs text-amber-200">{payment === 'cash_on_delivery' ? 'Les produits se règlent en espèces à la réception. Les frais de livraison se règlent séparément au livreur.' : 'Le paiement en ligne couvre les produits. La livraison se règle à la réception.'}</p>}
 
                   <div className="flex items-center justify-between text-xs">
                     <button
