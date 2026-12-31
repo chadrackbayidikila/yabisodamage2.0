@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bell, BellRing, CheckCircle2, Smartphone, X } from 'lucide-react';
+import { Bell, BellRing, Smartphone, X } from 'lucide-react';
 import { supabase } from '@/lib/stats';
 
 const OWNER_EMAIL = 'chadrackbayidikila150@gmail.com';
@@ -34,6 +34,14 @@ export default function AdminPushSettings() {
     });
     return () => listener.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (!authorized || !supported) return;
+    void navigator.serviceWorker.ready
+      .then((registration) => registration.pushManager.getSubscription())
+      .then((subscription) => setSubscribed(Boolean(subscription)))
+      .catch(() => setSubscribed(false));
+  }, [authorized, supported]);
 
   const enable = async () => {
     if (!supabase || !supported || busy) return;
