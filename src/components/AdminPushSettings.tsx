@@ -22,13 +22,14 @@ export default function AdminPushSettings() {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    if (!supabase) return;
+    const client = supabase;
+    if (!client) return;
     const check = async () => {
-      const { data } = await supabase.auth.getUser();
+      const { data } = await client.auth.getUser();
       setAuthorized(data.user?.email?.toLowerCase() === OWNER_EMAIL);
     };
     void check();
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
       setAuthorized(session?.user.email?.toLowerCase() === OWNER_EMAIL);
       if (!session) setOpen(false);
     });
