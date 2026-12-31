@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/stats';
 
 const STEPS = [['received', 'Commande reçue'], ['confirmed', 'Confirmée'], ['preparing', 'En préparation'], ['delivering', 'En route (environ 45 min)'], ['delivered', 'Livrée']];
