@@ -6,7 +6,7 @@ import AdminReferrals from '@/components/AdminReferrals';
 
 type StatRow = { kind: 'order' | 'visit' | 'install'; jour: number; semaine: number; mois: number; annee: number };
 type Period = 'jour' | 'semaine' | 'mois' | 'annee';
-type OrderRow = { id: string; created_at: string; customer_name: string; customer_phone: string | null; neighborhood: string; payment_method: string; items: { name: string; quantity: number }[]; subtotal_xaf: number; status: 'received' | 'confirmed' | 'preparing' | 'delivering' | 'delivered' | 'cancelled'; payment_status: 'unpaid' | 'paid' | 'refunded' };
+type OrderRow = { id: string; created_at: string; customer_name: string; customer_phone: string | null; neighborhood: string; payment_method: string; items: { name: string; quantity: number }[]; subtotal_xaf: number; status: 'received' | 'confirmed' | 'preparing' | 'delivering' | 'delivered' | 'cancelled'; payment_status: 'unpaid' | 'paid' | 'refunded'; customer_note?: string | null };
 const ORDER_STATUSES: { value: OrderRow['status']; label: string }[] = [
   { value: 'received', label: 'Reçue' }, { value: 'confirmed', label: 'Confirmée' },
   { value: 'preparing', label: 'En préparation' }, { value: 'delivering', label: 'En livraison' },
@@ -310,6 +310,7 @@ export default function Admin() {
               <div className="space-y-3">{orders.map((order) => <article key={order.id} className="rounded-xl border border-white/10 bg-black/15 p-4 space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-bold">{order.customer_name} <span className="text-xs font-normal text-white/40">· {order.id.slice(0,8).toUpperCase()}</span></p><p className="text-xs text-white/45">{new Date(order.created_at).toLocaleString('fr-FR')} · {order.neighborhood} · {order.customer_phone ?? ''}</p></div><p className="font-bold text-brand-gold">{money(order.subtotal_xaf)}</p></div>
                 <div className="text-sm text-white/65">{(order.items ?? []).map((item) => item.name + ' × ' + item.quantity).join(' · ')}</div>
+                {order.customer_note && <p className="rounded-lg bg-brand-gold/10 px-3 py-2 text-sm text-brand-gold">📝 {order.customer_note}</p>}
                 <div className="flex flex-wrap items-center gap-2">
                   <select aria-label="Statut de la commande" value={order.status} onChange={(event) => void updateOrder(order.id, { status: event.target.value as OrderRow['status'] })} className="rounded-lg border border-white/10 bg-ink-950 px-3 py-2 text-xs text-white">{ORDER_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select>
                   <button onClick={() => void updateOrder(order.id, { payment_status: order.payment_status === 'paid' ? 'unpaid' : 'paid' })} className={order.payment_status === 'paid' ? 'rounded-lg bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-300' : 'rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-white/65'}>{order.payment_status === 'paid' ? 'Paiement reçu' : 'Marquer comme payé'}</button>

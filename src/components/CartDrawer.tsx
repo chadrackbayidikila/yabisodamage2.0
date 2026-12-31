@@ -22,6 +22,7 @@ import {
   QUARTIERS,
   PAYMENT_METHODS,
   formatFCFA,
+  prepDelay,
   getDeliveryInfo,
 } from '@/data/products';
 
@@ -89,6 +90,8 @@ export default function CartDrawer() {
     );
   };
 
+  const [note, setNote] = useState('');
+
   // Préparé à l'avance : le lien doit s'ouvrir dès le toucher, sans attente.
   const buildMessage = () => {
     const rows = lines.map(
@@ -108,6 +111,7 @@ export default function CartDrawer() {
       `📞 Téléphone : ${phone.trim()}`,
       `📍 Quartier : ${quartier}`,
       geo.status === 'ok' ? `🗺️ Position GPS exacte : ${geo.link}` : '',
+      note.trim() ? `📝 Précision : ${note.trim()}` : '',
       `💳 Paiement : ${PAYMENT_METHODS.find((p) => p.id === payment)?.label}`,
       '',
       'Merci de confirmer ma commande, je vous remercie ! 🙏',
@@ -131,6 +135,7 @@ export default function CartDrawer() {
     const { data, error: payError } = await supabase.functions.invoke('pay', { body: {
       name: name.trim(), phone: phone.trim(), neighborhood: quartier, method: payment, referral,
       softpay, payer: (payer || phone).trim(),
+      note: note.trim(),
       gps: geo.status === 'ok' ? geo.link : '',
       items: lines.map((l) => ({ product_id: l.product.id, name: l.product.name, quantity: l.qty })),
     } });
@@ -155,6 +160,7 @@ export default function CartDrawer() {
     setPhone('');
     setQuartier('');
     setPayment('');
+    setNote('');
     setGeo({ status: 'idle' });
     setError('');
   };
@@ -385,6 +391,11 @@ export default function CartDrawer() {
                     </div>
 
                     <div>
+                      <label htmlFor="note" className="text-xs font-semibold uppercase tracking-wider text-white/60">Plus de précision sur votre commande (facultatif)</label>
+                      <textarea id="note" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Date et heure souhaitées, goût, sans piment…" className="mt-2 w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-base text-white placeholder:text-white/30" />
+                    </div>
+
+                    <div>
                       <label htmlFor="referral" className="text-xs font-semibold uppercase tracking-wider text-white/60">ID de parrainage (facultatif)</label>
                       <input id="referral" value={referral} onChange={(e) => changeReferral(e.target.value)} placeholder="Ex : YB1A2B3C" className="mt-2 w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-base text-white placeholder:text-white/30" />
                     </div>
@@ -451,6 +462,7 @@ export default function CartDrawer() {
                     </div>
                     <p className="text-xs text-white/70">
                       {lines.some((l) => l.product.id === 20) ? 'Gâteau événementiel : sur commande, nous convenons de la date avec vous.'
+                        : lines.some((l) => prepDelay(l.product) === 'Sur réservation') ? 'Plats des délices de Jolvie : sur réservation, nous convenons de l’heure avec vous.'
                         : lines.some((l) => l.product.category === 'patisserie') ? 'Délai : livré en 3 h (préparation de la pâtisserie).'
                         : 'Délai : livraison en 45 min.'}
                     </p>
