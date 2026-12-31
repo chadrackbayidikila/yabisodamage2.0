@@ -151,7 +151,13 @@ export default function CartDrawer() {
       setError(data?.error ?? 'Le paiement est indisponible pour le moment. Réessayez dans quelques instants.');
       return;
     }
-    try { localStorage.setItem(`yb-pay-${data.orderId}`, buildMessage()); } catch { /* stockage indisponible */ }
+    try {
+      localStorage.setItem(`yb-pay-${data.orderId}`, buildMessage());
+      localStorage.setItem('yb-order', data.orderId);
+      // La pastille de suivi apparaît en haut après chaque nouvelle commande.
+      localStorage.setItem('yb-suivi-place', JSON.stringify({ right: false, y: 0.14 }));
+    } catch { /* stockage indisponible */ }
+    window.dispatchEvent(new Event('yb-order'));
     track('order');
     if (data.url) {
       window.location.href = data.url;
