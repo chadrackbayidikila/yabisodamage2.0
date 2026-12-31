@@ -10,7 +10,8 @@ function walk(dir) {
 const paths = walk('dist').filter(
   (path) =>
     /\.(js|css|html|webmanifest|png|jpe?g|webp|gif|svg|ico|woff2?)$/i.test(path) &&
-    !path.endsWith('/sw.js'),
+    !path.endsWith('/sw.js') &&
+    !/\/assets\/Admin-/.test(path), // réservé au propriétaire : pas pré-téléchargé
 );
 const hash = createHash('sha256');
 for (const path of paths.sort()) {
