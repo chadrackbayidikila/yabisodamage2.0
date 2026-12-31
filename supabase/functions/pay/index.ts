@@ -8,9 +8,12 @@ const METHODS = ['mtn', 'airtel', 'orange', 'card', 'wave', 'moov', 'crypto', 'o
 const OK = ['SUCCESS', 'PAID', 'COMPLETED'];
 const KO = ['FAILED', 'CANCELLED', 'CANCELED', 'EXPIRED', 'REJECTED'];
 const text = (v: unknown, n = 80) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
-const apiError = (json: any, fallback: string) => {
-  const validation = json.error && typeof json.error === 'object' ? Object.values(json.error).flat().find((v) => typeof v === 'string') : null;
-  return String((typeof json.error?.message === 'string' ? json.error.message : validation) || fallback);
+const apiError = (json: Record<string, unknown>, fallback: string) => {
+  const error = json.error;
+  const errorObject = error && typeof error === 'object' ? error as Record<string, unknown> : null;
+  const validation = errorObject ? Object.values(errorObject).flat().find((value): value is string => typeof value === 'string') : null;
+  const message = errorObject && typeof errorObject.message === 'string' ? errorObject.message : validation;
+  return message || fallback;
 };
 
 Deno.serve(async (req) => {
