@@ -5,14 +5,16 @@ import { PRODUCTS } from '@/data/products';
 
 type Items = { product_id?: number; name: string; quantity: number }[];
 
-export default function AdminCatalog({ view }: { view: 'plats' | 'produits' }) {
-  const [best, setBest] = useState<[string, number][]>([]);
+export default function AdminCatalog({ view }: { view: string }) {
+  const [best, setBest] = useState<[string, number][] | null>(null);
+  const active = view === 'plats' || view === 'produits';
   const [off, setOff] = useState<Set<number> | null>(null);
   const [saving, setSaving] = useState<number | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (!supabase) return;
+    setError('');
     void fetchUnavailable().then((ids) => {
       if (ids) setOff(ids);
       else setError('Impossible de charger les disponibilités.');
@@ -27,7 +29,8 @@ export default function AdminCatalog({ view }: { view: 'plats' | 'produits' }) {
         }
         setBest([...totals].sort((a, b) => b[1] - a[1]).slice(0, 5));
       });
-  }, []);
+  // Chargé dès l’ouverture du tableau de bord, puis actualisé quand on affiche la rubrique.
+  }, [active]);
 
   const toggle = async (id: number) => {
     if (!supabase || !off) return;
@@ -44,14 +47,15 @@ export default function AdminCatalog({ view }: { view: 'plats' | 'produits' }) {
     setOff(next);
   };
 
-  return <section className="space-y-3">
+  return <section hidden={!active} className="space-y-3">
     {error && <p role="alert" className="text-sm text-amber-300">{error}</p>}
     {view === 'plats' && <article className="glass rounded-2xl p-5">
       <h2 className="font-display text-xl font-bold">Meilleurs plats</h2>
       <p className="mt-1 text-sm text-white/45">Les 5 produits les plus commandés, hors commandes annulées.</p>
       <ol className="mt-4 space-y-2 text-sm">
-        {best.map(([name, quantity], index) => <li key={name} className="flex justify-between gap-3"><span>{index + 1}. {name}</span><span className="shrink-0 font-bold text-brand-gold">× {quantity}</span></li>)}
-        {best.length === 0 && <li className="text-white/50">Aucune commande pour le moment.</li>}
+        {best?.map(([name, quantity], index) => <li key={name} className="flex justify-between gap-3"><span>{index + 1}. {name}</span><span className="shrink-0 font-bold text-brand-gold">× {quantity}</span></li>)}
+        {best === null && <li className="text-white/50">Chargement…</li>}
+        {best?.length === 0 && <li className="text-white/50">Aucune commande pour le moment.</li>}
       </ol>
     </article>}
     {view === 'produits' && <article className="glass rounded-2xl p-5">

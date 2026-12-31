@@ -6,7 +6,7 @@ import type { ReferralStats } from '@/lib/account';
 type Row = { id: string; name: string; phone: string; neighborhood: string; city: string; country: string; code: string; stats: ReferralStats };
 type Withdrawal = { id: string; user_id: string; amount: number; fee: number; status: string };
 
-export default function AdminReferrals() {
+export default function AdminReferrals({ active }: { active: boolean }) {
   const [accounts, setAccounts] = useState<Row[]>([]);
   const [requests, setRequests] = useState<Withdrawal[]>([]);
   const [error, setError] = useState('');
@@ -50,7 +50,7 @@ export default function AdminReferrals() {
     if (a.error || w.error) { setError('Impossible de charger les parrains.'); return; }
     setAccounts(a.data as Row[]); setRequests(w.data as Withdrawal[]);
   };
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(); }, [active]);
 
   const decide = async (id: string, status: 'paid' | 'rejected') => {
     const { error: saveError } = await supabase!.from('withdrawals').update({ status }).eq('id', id);
@@ -58,7 +58,7 @@ export default function AdminReferrals() {
     else await load();
   };
 
-  return <section className="space-y-3">
+  return <section hidden={!active} className="space-y-3">
     {error && <p role="alert" className="text-sm text-amber-300">{error}</p>}
     <article className="glass rounded-2xl p-5 space-y-3 text-sm">
       <h2 className="font-display text-xl font-bold">Retraits à payer ({requests.length})</h2>

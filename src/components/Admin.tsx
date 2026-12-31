@@ -318,9 +318,9 @@ export default function Admin() {
               </article>)}</div>}
           </section>}
 
-          {tab === 'parrains' && <AdminReferrals />}
+          <AdminReferrals active={tab === 'parrains'} />
 
-          {(tab === 'plats' || tab === 'produits') && <AdminCatalog key={tab} view={tab} />}
+          <AdminCatalog view={tab} />
 
           <nav aria-label="Catégories du tableau de bord" className="fixed inset-x-0 bottom-0 z-50 border-t border-white/15 bg-ink-950" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
             <div className="mx-auto grid max-w-xl grid-cols-5 gap-1 px-2 py-2">
