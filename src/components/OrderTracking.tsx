@@ -20,7 +20,6 @@ function FloatingButton({ onTap }: { onTap: () => void }) {
     } catch { /* stockage indisponible */ }
     return { right: false, y: 0.14 }; // visible en haut dès la première commande
   });
-  const [free, setFree] = useState<{ x: number; y: number } | null>(null);
   const [, redraw] = useState(0);
 
   useEffect(() => {
@@ -35,11 +34,10 @@ function FloatingButton({ onTap }: { onTap: () => void }) {
   const end = () => {
     const d = drag.current;
     drag.current = null;
-    if (!d?.moved || !ref.current) { setFree(null); return; }
+    if (!d?.moved || !ref.current) return;
     const box = ref.current.getBoundingClientRect();
-    const next = { right: box.left + box.width / 2 > window.innerWidth / 2, y: box.top / window.innerHeight };
+    const next = { right: box.left + box.width / 2 > window.innerWidth / 2, y: clampY(box.top) / window.innerHeight };
     setPlace(next);
-    setFree(null);
     try { localStorage.setItem(PLACE, JSON.stringify(next)); } catch { /* stockage indisponible */ }
   };
 
@@ -60,15 +58,19 @@ function FloatingButton({ onTap }: { onTap: () => void }) {
       d.moved = true;
       moved.current = true;
       const x = Math.min(Math.max(e.clientX - d.dx, 8), window.innerWidth - ref.current.offsetWidth - 8);
-      setFree({ x, y: clampY(e.clientY - d.dy) });
+      // Déplacement direct de l'élément : évite les re-rendus React à chaque pixel
+      // et stabilise la capture du doigt sur iOS Safari.
+      ref.current.style.left = `${x}px`;
+      ref.current.style.right = 'auto';
+      ref.current.style.top = `${clampY(e.clientY - d.dy)}px`;
     }}
     onPointerUp={end}
     onPointerCancel={end}
     onClick={() => { if (!moved.current) onTap(); moved.current = false; }}
     style={{
       touchAction: 'none',
-      top: free ? free.y : clampY(place.y * window.innerHeight),
-      ...(free ? { left: free.x } : place.right ? { right: 12 } : { left: 12 }),
+      top: clampY(place.y * window.innerHeight),
+      ...(place.right ? { right: 12 } : { left: 12 }),
     }}
     className="fixed z-[44] select-none rounded-full bg-brand-gold px-4 py-3 text-sm font-bold text-ink-950 shadow-xl"
   >🛵 Suivre ma commande</button>;
