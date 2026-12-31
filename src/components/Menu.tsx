@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Flame, LayoutGrid, Pizza, Milk, UtensilsCrossed, CupSoda, CakeSlice, Clock } from 'lucide-react';
+import { Plus, Flame, LayoutGrid, Pizza, UtensilsCrossed, CupSoda, CakeSlice, Clock } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useUnavailable } from '@/lib/availability';
 import { PRODUCTS, CATEGORIES, formatFCFA, prepDelay, type Product } from '@/data/products';
@@ -126,7 +126,6 @@ function ProductCard({ product, index, unavailable }: { product: Product; index:
 const categoryIcons = {
   all: LayoutGrid,
   pizzas: Pizza,
-  yaourts: Milk,
   plats: UtensilsCrossed,
   boissons: CupSoda,
   patisserie: CakeSlice,
@@ -256,11 +255,11 @@ export default function Menu() {
             style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 45, backgroundColor: '#0b1711', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
           >
             <div className="mx-auto max-w-xl px-2 py-2">
-            <div className="grid grid-cols-6 gap-1">
+            <div className="grid grid-cols-5 gap-1">
               {CATEGORIES.map((cat) => {
                 const Icon = categoryIcons[cat.id];
                 const isActive = active === cat.id;
-                const label = cat.id === 'yaourts' ? 'Yaourts' : cat.id === 'plats' ? 'Plats' : cat.label;
+                const label = cat.id === 'plats' ? 'Plats' : cat.label;
                 return (
                   <button
                     key={cat.id}
