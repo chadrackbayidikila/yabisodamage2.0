@@ -44,7 +44,7 @@ export default function PaymentReturn() {
   let message = '';
   try { message = localStorage.getItem(`yb-pay-${orderId}`) ?? ''; } catch { /* stockage indisponible */ }
   if (!message) message = 'Bonjour, voici ma commande YA BISO DAMAGE.';
-  const full = `${message}\\n\\nRéférence : ${orderId?.slice(0, 8)}${paid ? '\\n✅ Payé en ligne' : cashOnDelivery ? '\\n💵 Paiement en espèces à la livraison' : ''}`;
+  const full = `${message}\n\nRéférence : ${orderId?.slice(0, 8)}${paid ? '\n✅ Payé en ligne' : cashOnDelivery ? '\n💵 Paiement en espèces à la livraison' : ''}`;
 
   return <div className="fixed inset-0 z-[80] flex items-center justify-center bg-ink-950 px-6 text-center text-white">
     <div className="w-full max-w-sm space-y-4">
