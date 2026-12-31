@@ -25,10 +25,6 @@ export default function PaymentReturn() {
       if (data?.paid) {
         setPaid(true);
         try { localStorage.setItem('yb-order', orderId); window.dispatchEvent(new Event('yb-order')); } catch { /* stockage indisponible */ }
-        let saved = '';
-        try { saved = localStorage.getItem(`yb-pay-${orderId}`) ?? ''; } catch { /* stockage indisponible */ }
-        const text = `${saved || 'Bonjour, voici ma commande YA BISO DAMAGE.'}\n\nRéférence : ${orderId.slice(0, 8)}\n✅ Payé en ligne`;
-        window.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
       }
       if (data?.failed) setFailed(true);
       setTries((n) => n + 1);
@@ -45,8 +41,8 @@ export default function PaymentReturn() {
   return <div className="fixed inset-0 z-[80] flex items-center justify-center bg-ink-950 px-6 text-center text-white">
     <div className="w-full max-w-sm space-y-4">
       <h2 className="font-display text-2xl font-extrabold">{paid ? '✅ Paiement confirmé' : failed ? 'Paiement refusé ou annulé' : tries >= 45 ? 'Paiement non confirmé' : 'Validez sur votre téléphone'}</h2>
-      <p className="text-sm text-white/70">{paid ? 'Envoyez maintenant votre commande sur WhatsApp.' : failed ? 'Aucune confirmation de paiement. Revenez au menu pour réessayer.' : 'Saisissez votre code secret sur la demande reçue. Si vous avez été débité, ne payez pas une deuxième fois.'}</p>
-      <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(full)}`} target="_blank" rel="noopener noreferrer" className="block rounded-xl bg-gradient-to-r from-brand-green to-brand-orange px-4 py-4 text-sm font-bold">Envoyer sur WhatsApp</a>
+      <p className="text-sm text-white/70">{paid ? 'Dernière étape : touchez le bouton ci-dessous pour envoyer votre commande.' : failed ? 'Aucune confirmation de paiement. Revenez au menu pour réessayer.' : 'Saisissez votre code secret sur la demande reçue. Si vous avez été débité, ne payez pas une deuxième fois.'}</p>
+      <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(full)}`} target="_blank" rel="noopener noreferrer" onClick={() => window.dispatchEvent(new Event('yb-sent'))} className="block rounded-xl bg-gradient-to-r from-brand-green to-brand-orange px-4 py-4 text-sm font-bold">Envoyer sur WhatsApp</a>
       <button type="button" className="text-sm underline text-white/60" onClick={() => { window.history.replaceState(null, '', '/'); setOpen(false); }}>Retour au menu</button>
     </div>
   </div>;

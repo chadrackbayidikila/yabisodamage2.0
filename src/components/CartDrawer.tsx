@@ -121,6 +121,12 @@ export default function CartDrawer() {
   };
 
   const [paying, setPaying] = useState(false);
+  // Commande envoyée sur WhatsApp : le panier se vide.
+  useEffect(() => {
+    const done = () => { clear(); setOpen(false); };
+    window.addEventListener('yb-sent', done);
+    return () => window.removeEventListener('yb-sent', done);
+  }, [clear, setOpen]);
   const [payer, setPayer] = useState('');
   const softpay = payment === 'mtn' || payment === 'airtel';
 
