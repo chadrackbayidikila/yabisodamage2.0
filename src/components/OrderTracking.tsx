@@ -55,6 +55,8 @@ function FloatingButton({ onTap }: { onTap: () => void }) {
     if (!d.moved || !ref.current) return;
     const box = ref.current.getBoundingClientRect();
     const next = clamp(box.left, box.top);
+    // Réinitialise le décalage avant d'ancrer la nouvelle position en CSS.
+    ref.current.style.transform = 'translate3d(0,0,0)';
     setPosition(next);
     try { localStorage.setItem(PLACE, JSON.stringify(next)); } catch { /* stockage indisponible */ }
   };
