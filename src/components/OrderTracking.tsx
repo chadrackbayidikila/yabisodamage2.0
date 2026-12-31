@@ -1,10 +1,78 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { supabase } from '@/lib/stats';
 
 const STEPS = [['received', 'Commande reçue'], ['confirmed', 'Confirmée'], ['preparing', 'En préparation'], ['delivering', 'En route (environ 45 min)'], ['delivered', 'Livrée']];
 
 const toKey = (value: string) => Uint8Array.from(atob(value.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 const read = () => { try { return localStorage.getItem('yb-order'); } catch { return null; } };
+
+const PLACE = 'yb-suivi-place';
+
+// Bouton que l'on déplace du doigt, comme AssistiveTouch : il se range sur le bord le plus proche.
+function FloatingButton({ onTap }: { onTap: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const drag = useRef<{ dx: number; dy: number; x: number; y: number; moved: boolean } | null>(null);
+  const moved = useRef(false);
+  const [place, setPlace] = useState<{ right: boolean; y: number }>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PLACE) ?? 'null');
+      if (saved && typeof saved.y === 'number') return saved;
+    } catch { /* stockage indisponible */ }
+    return { right: false, y: 0.8 }; // y : part de la hauteur de l'écran
+  });
+  const [free, setFree] = useState<{ x: number; y: number } | null>(null);
+  const [, redraw] = useState(0);
+
+  useEffect(() => {
+    const onResize = () => redraw((n) => n + 1);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Reste entre la barre du haut et la barre des catégories.
+  const clampY = (y: number) => Math.min(Math.max(y, 100), window.innerHeight - 150);
+
+  const end = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d?.moved || !ref.current) { setFree(null); return; }
+    const box = ref.current.getBoundingClientRect();
+    const next = { right: box.left + box.width / 2 > window.innerWidth / 2, y: box.top / window.innerHeight };
+    setPlace(next);
+    setFree(null);
+    try { localStorage.setItem(PLACE, JSON.stringify(next)); } catch { /* stockage indisponible */ }
+  };
+
+  return <button
+    ref={ref}
+    type="button"
+    onPointerDown={(e) => {
+      const box = e.currentTarget.getBoundingClientRect();
+      moved.current = false;
+      drag.current = { dx: e.clientX - box.left, dy: e.clientY - box.top, x: e.clientX, y: e.clientY, moved: false };
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }}
+    onPointerMove={(e) => {
+      const d = drag.current;
+      if (!d || !ref.current) return;
+      // Un léger tremblement du doigt reste un simple toucher.
+      if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
+      d.moved = true;
+      moved.current = true;
+      const x = Math.min(Math.max(e.clientX - d.dx, 8), window.innerWidth - ref.current.offsetWidth - 8);
+      setFree({ x, y: clampY(e.clientY - d.dy) });
+    }}
+    onPointerUp={end}
+    onPointerCancel={end}
+    onClick={() => { if (!moved.current) onTap(); moved.current = false; }}
+    style={{
+      touchAction: 'none',
+      top: free ? free.y : clampY(place.y * window.innerHeight),
+      ...(free ? { left: free.x } : place.right ? { right: 12 } : { left: 12 }),
+    }}
+    className="fixed z-[44] select-none rounded-full bg-brand-gold px-4 py-3 text-sm font-bold text-ink-950 shadow-xl"
+  >🛵 Suivre ma commande</button>;
+}
 
 export default function OrderTracking() {
   const [orderId, setOrderId] = useState(read);
@@ -55,7 +123,7 @@ export default function OrderTracking() {
 
   if (!open) {
     if (status === 'delivered' || status === 'cancelled') return null;
-    return <button type="button" onClick={() => setOpen(true)} className="fixed bottom-4 left-4 z-40 rounded-full bg-brand-gold px-4 py-3 text-sm font-bold text-ink-950 shadow-xl">🛵 Suivre ma commande</button>;
+    return <FloatingButton onTap={() => setOpen(true)} />;
   }
 
   return <div className="fixed inset-0 z-[70] overflow-y-auto bg-ink-950 px-6 py-8 text-white">
