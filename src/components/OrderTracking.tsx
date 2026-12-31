@@ -8,36 +8,54 @@ const read = () => { try { return localStorage.getItem('yb-order'); } catch { re
 
 const PLACE = 'yb-suivi-place';
 
-// Bouton que l'on déplace du doigt, comme AssistiveTouch : il se range sur le bord le plus proche.
+type ButtonPosition = { x: number; y: number };
+
 function FloatingButton({ onTap }: { onTap: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
-  const drag = useRef<{ dx: number; dy: number; x: number; y: number; moved: boolean } | null>(null);
+  const drag = useRef<{ pointerId: number; dx: number; dy: number; startX: number; startY: number; moved: boolean } | null>(null);
   const moved = useRef(false);
-  const [place, setPlace] = useState<{ right: boolean; y: number }>(() => {
+  const [position, setPosition] = useState<ButtonPosition>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(PLACE) ?? 'null');
-      if (saved && typeof saved.y === 'number') return saved;
+      if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') return saved;
     } catch { /* stockage indisponible */ }
-    return { right: false, y: 0.14 }; // visible en haut dès la première commande
+    return { x: 12, y: Math.max(110, Math.round(window.innerHeight * 0.14)) };
   });
-  const [, redraw] = useState(0);
+
+  const clamp = (x: number, y: number) => {
+    const el = ref.current;
+    const width = el?.offsetWidth ?? 260;
+    const height = el?.offsetHeight ?? 52;
+    return {
+      x: Math.min(Math.max(8, x), Math.max(8, window.innerWidth - width - 8)),
+      y: Math.min(Math.max(96, y), Math.max(96, window.innerHeight - height - 110)),
+    };
+  };
 
   useEffect(() => {
-    const onResize = () => redraw((n) => n + 1);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    const resize = () => {
+      setPosition((p) => {
+        const next = clamp(p.x, p.y);
+        try { localStorage.setItem(PLACE, JSON.stringify(next)); } catch { /* stockage indisponible */ }
+        return next;
+      });
+    };
+    window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', resize);
+    return () => {
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('orientationchange', resize);
+    };
   }, []);
 
-  // Reste entre la barre du haut et la barre des catégories.
-  const clampY = (y: number) => Math.min(Math.max(y, 100), window.innerHeight - 150);
-
-  const end = () => {
+  const finish = (pointerId: number) => {
     const d = drag.current;
+    if (!d || d.pointerId !== pointerId) return;
     drag.current = null;
-    if (!d?.moved || !ref.current) return;
+    if (!d.moved || !ref.current) return;
     const box = ref.current.getBoundingClientRect();
-    const next = { right: box.left + box.width / 2 > window.innerWidth / 2, y: clampY(box.top) / window.innerHeight };
-    setPlace(next);
+    const next = clamp(box.left, box.top);
+    setPosition(next);
     try { localStorage.setItem(PLACE, JSON.stringify(next)); } catch { /* stockage indisponible */ }
   };
 
@@ -45,34 +63,42 @@ function FloatingButton({ onTap }: { onTap: () => void }) {
     ref={ref}
     type="button"
     onPointerDown={(e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       const box = e.currentTarget.getBoundingClientRect();
+      drag.current = { pointerId: e.pointerId, dx: e.clientX - box.left, dy: e.clientY - box.top, startX: e.clientX, startY: e.clientY, moved: false };
       moved.current = false;
-      drag.current = { dx: e.clientX - box.left, dy: e.clientY - box.top, x: e.clientX, y: e.clientY, moved: false };
+      e.preventDefault();
       e.currentTarget.setPointerCapture(e.pointerId);
     }}
     onPointerMove={(e) => {
       const d = drag.current;
-      if (!d || !ref.current) return;
-      // Un léger tremblement du doigt reste un simple toucher.
-      if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
+      const el = ref.current;
+      if (!d || d.pointerId !== e.pointerId || !el) return;
+      if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < 6) return;
       d.moved = true;
       moved.current = true;
-      const x = Math.min(Math.max(e.clientX - d.dx, 8), window.innerWidth - ref.current.offsetWidth - 8);
-      // Déplacement direct de l'élément : évite les re-rendus React à chaque pixel
-      // et stabilise la capture du doigt sur iOS Safari.
-      ref.current.style.left = `${x}px`;
-      ref.current.style.right = 'auto';
-      ref.current.style.top = `${clampY(e.clientY - d.dy)}px`;
+      const next = clamp(e.clientX - d.dx, e.clientY - d.dy);
+      // Aucun rendu React pendant le geste : positionnement GPU direct pour éviter les saccades iOS.
+      el.style.transform = `translate3d(${next.x - position.x}px, ${next.y - position.y}px, 0)`;
     }}
-    onPointerUp={end}
-    onPointerCancel={end}
-    onClick={() => { if (!moved.current) onTap(); moved.current = false; }}
+    onPointerUp={(e) => finish(e.pointerId)}
+    onPointerCancel={(e) => finish(e.pointerId)}
+    onLostPointerCapture={(e) => finish(e.pointerId)}
+    onClick={(e) => {
+      if (moved.current) { e.preventDefault(); e.stopPropagation(); }
+      else onTap();
+      moved.current = false;
+    }}
     style={{
       touchAction: 'none',
-      top: clampY(place.y * window.innerHeight),
-      ...(place.right ? { right: 12 } : { left: 12 }),
+      position: 'fixed',
+      left: position.x,
+      top: position.y,
+      transform: 'translate3d(0,0,0)',
+      willChange: 'transform',
+      zIndex: 44,
     }}
-    className="fixed z-[44] select-none rounded-full bg-brand-gold px-4 py-3 text-sm font-bold text-ink-950 shadow-xl"
+    className="select-none rounded-full bg-brand-gold px-4 py-3 text-sm font-bold text-ink-950 shadow-xl"
   >🛵 Suivre ma commande</button>;
 }
 
