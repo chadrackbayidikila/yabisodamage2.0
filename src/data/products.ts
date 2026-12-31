@@ -471,13 +471,13 @@ export const QUARTIERS = [
 export const PAYMENT_METHODS = [
   { id: 'mtn', label: 'MTN MoMo' },
   { id: 'airtel', label: 'Airtel Money' },
+  { id: 'cash_on_delivery', label: 'Paiement à la livraison (espèces)' },
   { id: 'orange', label: 'Orange Money' },
   { id: 'card', label: 'Carte bancaire' },
   { id: 'wave', label: 'Wave' },
   { id: 'moov', label: 'Moov Money' },
   { id: 'crypto', label: 'Crypto / Stablecoin' },
   { id: 'other', label: 'Autre moyen proposé par SasPay' },
-  { id: 'cash_on_delivery', label: 'Paiement à la livraison (espèces)' },
 ];
 
 // La livraison est payante pour toutes les commandes.
