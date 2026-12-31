@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import Admin from '@/components/Admin';
 import { isRecoveryLink } from '@/lib/stats';
 import { CartProvider } from '@/context/CartContext';
 import Navbar from '@/components/Navbar';
@@ -9,11 +10,6 @@ import HowItWorks from '@/components/HowItWorks';
 import Story from '@/components/Story';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
-
-// Le tableau de bord n'est téléchargé que lorsqu'on ouvre #admin.
-const Admin = lazy(() => import('@/components/Admin').catch(() => ({
-  default: () => <button type="button" className="m-6 underline text-white" onClick={() => window.location.reload()}>Chargement impossible. Toucher pour réessayer.</button>,
-})));
 
 export default function App() {
   const [hash, setHash] = useState(() => (isRecoveryLink ? '#admin' : window.location.hash));
@@ -27,7 +23,7 @@ export default function App() {
     window.addEventListener('hashchange', update);
     return () => window.removeEventListener('hashchange', update);
   }, []);
-  if (hash === '#admin') return <Suspense fallback={<p className="p-6 text-white">Chargement…</p>}><Admin /></Suspense>;
+  if (hash === '#admin') return <Admin />;
 
   return (
     <CartProvider>
