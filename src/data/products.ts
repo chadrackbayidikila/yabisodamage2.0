@@ -10,7 +10,7 @@ export type Product = {
   srcSet?: string;
 };
 
-export type CategoryId = 'pizzas' | 'yaourts' | 'plats' | 'boissons' | 'patisserie';
+export type CategoryId = 'pizzas' | 'plats' | 'boissons' | 'patisserie';
 
 export type DeliveryInfo = {
   isFree: boolean;
@@ -21,7 +21,6 @@ export type DeliveryInfo = {
 export const CATEGORIES: { id: 'all' | CategoryId; label: string }[] = [
   { id: 'all', label: 'Tout' },
   { id: 'pizzas', label: 'Pizzas' },
-  { id: 'yaourts', label: 'Yaourts Maison' },
   { id: 'plats', label: 'Plats & Grillades' },
   { id: 'boissons', label: 'Boissons' },
   { id: 'patisserie', label: 'Pâtisserie' },
@@ -80,7 +79,7 @@ export const PRODUCTS: Product[] = [
     price: 1000,
     image:
       'https://images.pexels.com/photos/7828569/pexels-photo-7828569.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    category: 'yaourts',
+    category: 'boissons',
     badge: 'Fait maison',
     partner: EIFFEL,
   },
@@ -91,7 +90,7 @@ export const PRODUCTS: Product[] = [
     price: 1000,
     image:
       'https://images.pexels.com/photos/15794012/pexels-photo-15794012.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    category: 'yaourts',
+    category: 'boissons',
     partner: EIFFEL,
   },
   {
