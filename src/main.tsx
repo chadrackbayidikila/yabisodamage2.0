@@ -4,6 +4,7 @@ import { preloadProductImages } from './lib/preload';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import PaymentReturn from './components/PaymentReturn';
+import OrderTracking from './components/OrderTracking';
 import App from './App.tsx';
 import './index.css';
 import './welcome.css';
@@ -38,5 +39,5 @@ if (/^YB[A-Z0-9]{6}$/.test(ref)) {
 root.render(<Welcome />);
 preloadProductImages();
 window.setTimeout(() => {
-  root.render(<StrictMode><><App /><PaymentReturn /></></StrictMode>);
+  root.render(<StrictMode><><App /><OrderTracking /><PaymentReturn /></></StrictMode>);
 }, 5000);
