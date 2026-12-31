@@ -6,98 +6,16 @@ const STEPS = [['received', 'Commande reçue'], ['confirmed', 'Confirmée'], ['p
 const toKey = (value: string) => Uint8Array.from(atob(value.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 const read = () => { try { return localStorage.getItem('yb-order'); } catch { return null; } };
 
-const PLACE = 'yb-suivi-place';
-
-type ButtonPosition = { x: number; y: number };
-
+// Bouton fixe en haut : pas de geste de déplacement, pour éviter toute saccade
+// ou capture tactile qui perturbe le défilement sur iPhone.
 function FloatingButton({ onTap }: { onTap: () => void }) {
-  const ref = useRef<HTMLButtonElement>(null);
-  const drag = useRef<{ pointerId: number; dx: number; dy: number; startX: number; startY: number; moved: boolean } | null>(null);
-  const moved = useRef(false);
-  const [position, setPosition] = useState<ButtonPosition>(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(PLACE) ?? 'null');
-      if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') return saved;
-    } catch { /* stockage indisponible */ }
-    return { x: 12, y: Math.max(110, Math.round(window.innerHeight * 0.14)) };
-  });
-
-  const clamp = (x: number, y: number) => {
-    const el = ref.current;
-    const width = el?.offsetWidth ?? 260;
-    const height = el?.offsetHeight ?? 52;
-    return {
-      x: Math.min(Math.max(8, x), Math.max(8, window.innerWidth - width - 8)),
-      y: Math.min(Math.max(96, y), Math.max(96, window.innerHeight - height - 110)),
-    };
-  };
-
-  useEffect(() => {
-    const resize = () => {
-      setPosition((p) => {
-        const next = clamp(p.x, p.y);
-        try { localStorage.setItem(PLACE, JSON.stringify(next)); } catch { /* stockage indisponible */ }
-        return next;
-      });
-    };
-    window.addEventListener('resize', resize);
-    window.addEventListener('orientationchange', resize);
-    return () => {
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('orientationchange', resize);
-    };
-  }, []);
-
-  const finish = (pointerId: number) => {
-    const d = drag.current;
-    if (!d || d.pointerId !== pointerId) return;
-    drag.current = null;
-    if (!d.moved || !ref.current) return;
-    const box = ref.current.getBoundingClientRect();
-    const next = clamp(box.left, box.top);
-    // Réinitialise le décalage avant d'ancrer la nouvelle position en CSS.
-    ref.current.style.transform = 'translate3d(0,0,0)';
-    setPosition(next);
-    try { localStorage.setItem(PLACE, JSON.stringify(next)); } catch { /* stockage indisponible */ }
-  };
-
   return <button
-    ref={ref}
     type="button"
-    onPointerDown={(e) => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      const box = e.currentTarget.getBoundingClientRect();
-      drag.current = { pointerId: e.pointerId, dx: e.clientX - box.left, dy: e.clientY - box.top, startX: e.clientX, startY: e.clientY, moved: false };
-      moved.current = false;
-      e.preventDefault();
-      e.currentTarget.setPointerCapture(e.pointerId);
-    }}
-    onPointerMove={(e) => {
-      const d = drag.current;
-      const el = ref.current;
-      if (!d || d.pointerId !== e.pointerId || !el) return;
-      if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < 6) return;
-      d.moved = true;
-      moved.current = true;
-      const next = clamp(e.clientX - d.dx, e.clientY - d.dy);
-      // Aucun rendu React pendant le geste : positionnement GPU direct pour éviter les saccades iOS.
-      el.style.transform = `translate3d(${next.x - position.x}px, ${next.y - position.y}px, 0)`;
-    }}
-    onPointerUp={(e) => finish(e.pointerId)}
-    onPointerCancel={(e) => finish(e.pointerId)}
-    onLostPointerCapture={(e) => finish(e.pointerId)}
-    onClick={(e) => {
-      if (moved.current) { e.preventDefault(); e.stopPropagation(); }
-      else onTap();
-      moved.current = false;
-    }}
+    onClick={onTap}
     style={{
-      touchAction: 'none',
       position: 'fixed',
-      left: position.x,
-      top: position.y,
-      transform: 'translate3d(0,0,0)',
-      willChange: 'transform',
+      top: 'calc(env(safe-area-inset-top, 0px) + 104px)',
+      left: 12,
       zIndex: 44,
     }}
     className="select-none rounded-full bg-brand-gold px-4 py-3 text-sm font-bold text-ink-950 shadow-xl"
