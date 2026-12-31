@@ -28,6 +28,8 @@ export const CATEGORIES: { id: 'all' | CategoryId; label: string }[] = [
 ];
 
 const CANDY = 'Les gourmandises de Candy';
+const EIFFEL = 'Eiffel_K service';
+const JOLVIE = 'Les délices de Jolvie';
 
 export const PRODUCTS: Product[] = [
   {
@@ -80,6 +82,7 @@ export const PRODUCTS: Product[] = [
       'https://images.pexels.com/photos/7828569/pexels-photo-7828569.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     category: 'yaourts',
     badge: 'Fait maison',
+    partner: EIFFEL,
   },
   {
     id: 6,
@@ -89,61 +92,68 @@ export const PRODUCTS: Product[] = [
     image:
       'https://images.pexels.com/photos/15794012/pexels-photo-15794012.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     category: 'yaourts',
+    partner: EIFFEL,
   },
   {
     id: 7,
     name: 'Spaghettis viande',
     description: 'Spaghettis généreux, viande mijotée et sauce maison',
-    price: 2599,
+    price: 1599,
     image:
       'https://images.pexels.com/photos/34382330/pexels-photo-34382330.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     category: 'plats',
+    partner: EIFFEL,
   },
   {
     id: 8,
     name: 'Riz viande',
     description: 'Riz parfumé accompagné de viande tendre et assaisonnée',
-    price: 2599,
+    price: 1599,
     image: '/images/riz-viande-800.webp',
     srcSet: '/images/riz-viande-480.webp 480w, /images/riz-viande-800.webp 800w',
     category: 'plats',
+    partner: EIFFEL,
   },
   {
     id: 9,
     name: 'Couscous viande',
     description: 'Couscous moelleux, viande savoureuse et légumes fondants',
-    price: 3099,
+    price: 2099,
     image: '/images/couscous-viande-800.webp',
     srcSet: '/images/couscous-viande-480.webp 480w, /images/couscous-viande-800.webp 800w',
     category: 'plats',
+    partner: EIFFEL,
   },
   {
     id: 10,
     name: 'Banane viande',
     description: 'Bananes plantain dorées et viande généreusement assaisonnée',
-    price: 3099,
+    price: 2099,
     image: '/images/banane-viande-800.webp',
     srcSet: '/images/banane-viande-480.webp 480w, /images/banane-viande-800.webp 800w',
     category: 'plats',
     badge: 'Spécialité',
+    partner: EIFFEL,
   },
   {
     id: 11,
     name: 'Atiéké – petite portion',
     description: 'Atiéké frais servi avec une portion généreuse de poulet',
-    price: 2599,
+    price: 1599,
     image: '/images/atieke-petite-800.webp',
     srcSet: '/images/atieke-petite-480.webp 480w, /images/atieke-petite-800.webp 800w',
     category: 'plats',
+    partner: EIFFEL,
   },
   {
     id: 12,
     name: 'Atiéké – grande portion',
     description: 'Grande portion d’atiéké frais et poulet savoureux',
-    price: 3099,
+    price: 2099,
     image: '/images/atieke-grande-800.webp',
     srcSet: '/images/atieke-grande-480.webp 480w, /images/atieke-grande-800.webp 800w',
     category: 'plats',
+    partner: EIFFEL,
   },
   {
     id: 13,
@@ -153,6 +163,7 @@ export const PRODUCTS: Product[] = [
     image:
       'https://images.pexels.com/photos/15267076/pexels-photo-15267076.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     category: 'boissons',
+    partner: EIFFEL,
   },
   {
     id: 14,
@@ -162,6 +173,7 @@ export const PRODUCTS: Product[] = [
     image:
       'https://images.pexels.com/photos/15267076/pexels-photo-15267076.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     category: 'boissons',
+    partner: EIFFEL,
   },
   {
     id: 15,
@@ -171,6 +183,7 @@ export const PRODUCTS: Product[] = [
     image:
       'https://images.pexels.com/photos/37172752/pexels-photo-37172752.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     category: 'boissons',
+    partner: EIFFEL,
   },
   {
     id: 16,
@@ -180,6 +193,7 @@ export const PRODUCTS: Product[] = [
     image:
       'https://images.pexels.com/photos/4113660/pexels-photo-4113660.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     category: 'boissons',
+    partner: EIFFEL,
   },
   {
     id: 17,
@@ -189,6 +203,7 @@ export const PRODUCTS: Product[] = [
     image:
       'https://images.pexels.com/photos/15267076/pexels-photo-15267076.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     category: 'boissons',
+    partner: EIFFEL,
   },
   {
     id: 18,
@@ -198,6 +213,7 @@ export const PRODUCTS: Product[] = [
     image:
       'https://images.pexels.com/photos/37172752/pexels-photo-37172752.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     category: 'boissons',
+    partner: EIFFEL,
   },
   {
     id: 19,
@@ -207,6 +223,7 @@ export const PRODUCTS: Product[] = [
     image:
       'https://images.pexels.com/photos/15267076/pexels-photo-15267076.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     category: 'boissons',
+    partner: EIFFEL,
   },
   {
     id: 20,
@@ -319,6 +336,123 @@ export const PRODUCTS: Product[] = [
     partner: CANDY,
     badge: 'En gros',
   },
+  {
+    id: 32,
+    name: 'Cuisse de poulet, bananes et riz',
+    description: 'Préparé par Les délices de Jolvie',
+    price: 2099,
+    image: '/images/jolvie-bananes.webp',
+    category: 'plats',
+    partner: JOLVIE,
+  },
+  {
+    id: 33,
+    name: 'Cuisse de poulet et bananes',
+    description: 'Préparé par Les délices de Jolvie',
+    price: 2099,
+    image: '/images/jolvie-bananes.webp',
+    category: 'plats',
+    partner: JOLVIE,
+  },
+  {
+    id: 34,
+    name: 'Cuisse de poulet et riz',
+    description: 'Préparé par Les délices de Jolvie',
+    price: 2099,
+    image: '/images/jolvie-poulet.webp',
+    category: 'plats',
+    partner: JOLVIE,
+  },
+  {
+    id: 35,
+    name: 'Cuisse de poulet et manioc',
+    description: 'Préparé par Les délices de Jolvie',
+    price: 2099,
+    image: '/images/jolvie-poulet.webp',
+    category: 'plats',
+    partner: JOLVIE,
+  },
+  {
+    id: 36,
+    name: 'Spaghettis, viande ou poulet',
+    description: 'Préparé par Les délices de Jolvie',
+    price: 2099,
+    image: 'https://images.pexels.com/photos/34382330/pexels-photo-34382330.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'plats',
+    partner: JOLVIE,
+  },
+  {
+    id: 37,
+    name: 'Poulet mayo',
+    description: 'Préparé par Les délices de Jolvie',
+    price: 3099,
+    image: '/images/jolvie-mayo.webp',
+    category: 'plats',
+    partner: JOLVIE,
+  },
+  {
+    id: 38,
+    name: 'Riz composé',
+    description: 'Préparé par Les délices de Jolvie',
+    price: 2599,
+    image: '/images/jolvie-riz.webp',
+    category: 'plats',
+    partner: JOLVIE,
+  },
+  {
+    id: 39,
+    name: 'Salade composée',
+    description: 'Préparé par Les délices de Jolvie',
+    price: 2099,
+    image: '/IMG_1528.jpeg',
+    category: 'plats',
+    partner: JOLVIE,
+  },
+  {
+    id: 40,
+    name: 'Bissap – 0,5 L',
+    description: 'Boisson des délices de Jolvie',
+    price: 300,
+    image: 'https://images.pexels.com/photos/15267076/pexels-photo-15267076.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'boissons',
+    partner: JOLVIE,
+  },
+  {
+    id: 41,
+    name: 'Bissap – 1,5 L',
+    description: 'Boisson des délices de Jolvie',
+    price: 700,
+    image: 'https://images.pexels.com/photos/15267076/pexels-photo-15267076.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'boissons',
+    partner: JOLVIE,
+  },
+  {
+    id: 42,
+    name: 'Gingembre – 0,5 L',
+    description: 'Boisson des délices de Jolvie',
+    price: 300,
+    image: '/images/jolvie-jus.webp',
+    category: 'boissons',
+    partner: JOLVIE,
+  },
+  {
+    id: 43,
+    name: 'Gingembre – 1,5 L',
+    description: 'Boisson des délices de Jolvie',
+    price: 700,
+    image: '/images/jolvie-jus.webp',
+    category: 'boissons',
+    partner: JOLVIE,
+  },
+  {
+    id: 44,
+    name: 'Yaourt',
+    description: 'Yaourt des délices de Jolvie',
+    price: 699,
+    image: 'https://images.pexels.com/photos/7828569/pexels-photo-7828569.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    category: 'yaourts',
+    partner: JOLVIE,
+  },
 ];
 
 export const WHATSAPP_NUMBER = '242066869256';
@@ -346,14 +480,12 @@ export const PAYMENT_METHODS = [
   { id: 'other', label: 'Autre moyen proposé par SasPay' },
 ];
 
-export function getDeliveryInfo(products: Product[]): DeliveryInfo {
-  // Gratuite uniquement si le panier ne contient que des plats.
-  const isFree = products.length > 0 && products.every((product) => product.category === 'plats');
-
+// La livraison est payante pour toutes les commandes.
+export function getDeliveryInfo(_products: Product[]): DeliveryInfo {
   return {
-    isFree,
-    label: isFree ? 'Livraison : GRATUITE' : 'Livraison : À calculer selon le quartier',
-    helper: isFree ? 'Livraison incluse' : 'Frais de livraison à calculer selon votre quartier.',
+    isFree: false,
+    label: 'Livraison : À calculer selon le quartier',
+    helper: 'Frais de livraison à calculer selon votre quartier.',
   };
 }
 
