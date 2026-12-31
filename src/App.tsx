@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Admin from '@/components/Admin';
+import AdminPushSettings from '@/components/AdminPushSettings';
 import { isRecoveryLink } from '@/lib/stats';
 import { CartProvider } from '@/context/CartContext';
 import Navbar from '@/components/Navbar';
@@ -23,7 +24,7 @@ export default function App() {
     window.addEventListener('hashchange', update);
     return () => window.removeEventListener('hashchange', update);
   }, []);
-  if (hash === '#admin') return <Admin />;
+  if (hash === '#admin') return <><Admin /><AdminPushSettings /></>;
 
   return (
     <CartProvider>
