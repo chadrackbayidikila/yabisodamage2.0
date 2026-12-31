@@ -35,6 +35,7 @@ type GeoState =
 const PAYMENT_ICONS: Record<string, typeof Banknote> = {
   mtn: Smartphone, airtel: Smartphone, orange: Smartphone, card: CreditCard,
   wave: Smartphone, moov: Smartphone, crypto: Banknote, other: Banknote,
+  cash_on_delivery: Banknote,
 };
 
 export default function CartDrawer() {
@@ -443,7 +444,7 @@ export default function CartDrawer() {
                           );
                         })}
                       </div>}
-                      <p className="mt-2 text-xs text-white/45">La disponibilité dépend de votre pays. Vous confirmez votre choix sur la page SasPay.</p>
+                      {payment === 'cash_on_delivery' ? <p className="mt-2 text-xs text-emerald-200">Aucun paiement en ligne : réglez le montant des produits en espèces à la réception. Les frais de livraison restent à régler séparément au livreur.</p> : <p className="mt-2 text-xs text-white/45">La disponibilité dépend de votre pays. Vous confirmez votre choix sur la page SasPay.</p>}
                     </div>
                   </div>
 
@@ -509,7 +510,7 @@ export default function CartDrawer() {
                     <Send className="w-5 h-5" />
                     {!isOnline ? 'Commande indisponible hors connexion' : paying ? 'Envoi de la demande…' : `Payer ${formatFCFA(total)} et commander`}
                   </button>
-                  {!delivery.isFree && <p className="text-xs text-amber-200">Le paiement couvre les produits. La livraison se règle à la réception.</p>}
+                  {!delivery.isFree && <p className="text-xs text-amber-200">Le paiement en ligne couvre les produits. La livraison se règle à la réception.</p>}
 
                   <div className="flex items-center justify-between text-xs">
                     <button
