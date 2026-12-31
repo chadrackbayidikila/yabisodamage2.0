@@ -15,7 +15,7 @@ const PAGES = {
     title: 'Conditions générales',
     sections: [
       ['Commandes', 'Les commandes sont payées en ligne. Les produits sont proposés selon leur disponibilité.'],
-      ['Livraison', 'La livraison est gratuite uniquement si le panier ne contient que des plats. Sinon, les frais dépendent du quartier et ne sont pas compris dans le paiement en ligne.'],
+      ['Livraison', 'La livraison est payante. Les frais dépendent du quartier et ne sont pas compris dans le paiement en ligne. Notre objectif à long terme est de pouvoir vous livrer gratuitement.'],
       ['Problème de commande', 'Pour une annulation, une erreur ou un remboursement, contactez-nous sur WhatsApp au +242 06 686 9256.'],
       ['Parrainage', 'Les commissions sont créditées après paiement et livraison de la commande. Retrait à partir de 2 000 FCFA, avec 10 % de frais de service.'],
     ],

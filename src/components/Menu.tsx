@@ -231,7 +231,7 @@ export default function Menu() {
           </h2>
           <p className="mt-4 text-white/55 max-w-xl mx-auto">
             Pizzas généreuses, yaourts artisanaux, plats braisés et boissons glacées : tout est
-            préparé avec passion. La livraison est gratuite pour les commandes de plats uniquement et calculée selon le quartier pour le reste.
+            préparé avec passion. Les frais de livraison sont calculés selon votre quartier.
           </p>
         </motion.div>
 

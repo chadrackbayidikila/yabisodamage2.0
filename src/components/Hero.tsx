@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { Flame, Truck, Clock, Wallet, ChevronDown, MessageCircle, UtensilsCrossed } from 'lucide-react';
 
 const BADGES = [
-  { icon: Truck, label: 'Plats livrés gratuitement', className: 'top-[12%] -left-2 sm:left-[6%]', delay: 0 },
+  { icon: Truck, label: 'Frais clairs selon le quartier', className: 'top-[12%] -left-2 sm:left-[6%]', delay: 0 },
   { icon: Clock, label: 'Livraison en 45 min', className: 'top-[38%] -right-2 sm:right-[2%]', delay: 0.9 },
   { icon: Wallet, label: 'Paiement Mobile Money', className: 'bottom-[8%] left-[8%]', delay: 1.7 },
 ];
@@ -37,7 +37,7 @@ export default function Hero() {
             className="inline-flex items-center gap-2 rounded-full glass px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand-gold mb-7"
           >
             <Flame className="w-4 h-4" />
-            Livraison offerte avec les plats
+            Livraison à Brazzaville
           </motion.div>
 
           <motion.h1
@@ -58,8 +58,7 @@ export default function Hero() {
             className="mt-6 text-base sm:text-lg leading-relaxed text-white/65 max-w-xl mx-auto lg:mx-0"
           >
             Vos pizzas, yaourts artisanaux, plats chauds et canettes LOCO livrés express chez
-            vous ou au bureau. Les plats bénéficient de la livraison gratuite ; pour les autres
-            commandes, les frais sont calculés selon votre quartier.
+            vous ou au bureau. Les frais de livraison sont calculés selon votre quartier.
           </motion.p>
 
           <motion.div
@@ -97,7 +96,7 @@ export default function Hero() {
             className="mt-12 flex items-center justify-center lg:justify-start gap-8"
           >
             {[
-              ['Plats à 0 FCFA', 'de livraison'],
+              ['100%', 'congolais'],
               ['45 min', 'en ville'],
               ['4.9/5', 'clients ravis'],
             ].map(([value, label]) => (

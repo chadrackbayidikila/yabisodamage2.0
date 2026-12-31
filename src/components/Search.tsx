@@ -33,7 +33,7 @@ export default function Search({ unavailable, onClose }: { unavailable: { has: (
         {!words.length && <>
           <p className="flex items-center gap-2 text-sm text-white/60"><SearchIcon className="h-4 w-4 text-brand-gold" />Tapez un nom ou touchez une idée :</p>
           <div className="flex flex-wrap gap-2">
-            {['Pizza', 'Plats', 'Yaourt', 'Boissons', 'Gâteaux', 'Candy'].map((idea) => (
+            {['Pizza', 'Plats', 'Yaourt', 'Boissons', 'Gâteaux', 'Candy', 'Jolvie'].map((idea) => (
               <button key={idea} type="button" onClick={() => setQuery(idea)} className="rounded-full border border-brand-gold/40 bg-gradient-to-r from-brand-green/20 to-brand-orange/20 px-4 py-2 text-sm font-semibold text-brand-gold">{idea}</button>
             ))}
           </div>

@@ -95,7 +95,7 @@ export default function Story() {
                 <strong className="text-white font-semibold">Chadrack BAYIDIKILA</strong>, jeune
                 entrepreneur ambitieux, dynamique et passionné par l'innovation et le service
                 client : chacun mérite de profiter des meilleures tables de la ville sans se
-                déplacer ni payer un seul franc de transport.
+                déplacer.
               </p>
               <p>
                 Étudiants pressés, travailleurs au bureau, familles réunies le soir ou amis en
@@ -103,6 +103,11 @@ export default function Story() {
                 répond présent avec des pizzas généreuses, des plats braisés savoureux, des
                 yaourts artisanaux et des boissons glacées, livrés express — tout en valorisant
                 les meilleurs restaurants et artisans locaux de la capitale.
+              </p>
+              <p>
+                <strong className="text-white font-semibold">Et la livraison gratuite ?</strong> C’est
+                notre objectif à long terme. Aujourd’hui, la livraison est payante, calculée selon
+                votre quartier, et nous préférons vous le dire clairement.
               </p>
               <p>
                 Derrière chaque livraison, il y a une ambition plus grande : prouver que la
