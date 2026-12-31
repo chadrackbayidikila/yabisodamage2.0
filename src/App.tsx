@@ -11,7 +11,6 @@ import HowItWorks from '@/components/HowItWorks';
 import Story from '@/components/Story';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
-import OrderTracking from '@/components/OrderTracking';
 
 export default function App() {
   const [hash, setHash] = useState(() => (isRecoveryLink ? '#admin' : window.location.hash));
@@ -40,7 +39,6 @@ export default function App() {
         </main>
         <Footer />
         <CartDrawer />
-        <OrderTracking />
       </div>
     </CartProvider>
   );
