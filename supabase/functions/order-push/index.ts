@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
-const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type', 'Content-Type': 'application/json' };
+const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-api-version', 'Content-Type': 'application/json' };
 const out = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: cors });
 const validEndpoint = (v: unknown) => typeof v === 'string' && /^https:\/\/(fcm\.googleapis\.com|web\.push\.apple\.com|[a-z0-9.-]+\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)\//.test(v);
 Deno.serve(async (req) => {
@@ -28,7 +28,6 @@ Deno.serve(async (req) => {
       .or(`locked_at.is.null,locked_at.lt.${stale}`)
       .select('id,audience,order_id,title,body').maybeSingle();
     if (!event) return false;
-
     let targets: { subscription: unknown; endpoint?: string }[] = [];
     if (event.audience === 'admin') {
       const { data } = await db.from('admin_push').select('endpoint,subscription');
@@ -41,7 +40,6 @@ Deno.serve(async (req) => {
       await db.from('notification_outbox').update({ locked_at: null }).eq('id', event.id).is('sent_at', null);
       return false;
     }
-
     const results = await Promise.allSettled(targets.map((x) => send(x.subscription, event.title, event.body)));
     const delivered = results.filter((x) => x.status === 'fulfilled').length;
     for (let i = 0; i < results.length; i++) {
@@ -60,7 +58,6 @@ Deno.serve(async (req) => {
   }
 
   if (b.action === 'key') return out({ key: keys.public_key });
-
   if (b.action === 'admin-subscribe') {
     if (!(await owner())) return out({ error: 'Accès refusé' }, 403);
     const sub = b.subscription;
@@ -71,7 +68,6 @@ Deno.serve(async (req) => {
     for (const item of pending || []) await dispatch(item.id);
     return out({ subscribed: true });
   }
-
   if (b.action === 'test-admin') {
     if (!(await owner())) return out({ error: 'Accès refusé' }, 403);
     const { data } = await db.from('admin_push').select('subscription');
@@ -79,7 +75,6 @@ Deno.serve(async (req) => {
     const results = await Promise.allSettled(data.map((x) => send(x.subscription, '🔔 Test YA BISO DAMAGE', 'Les notifications de votre application sont opérationnelles.', '/#admin')));
     return out({ sent: results.some((x) => x.status === 'fulfilled') });
   }
-
   if (b.action === 'dispatch' && typeof b.eventId === 'string') return out({ sent: await dispatch(b.eventId) });
   return out({ error: 'Demande refusée' }, 400);
 });
