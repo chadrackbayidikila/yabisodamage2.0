@@ -19,6 +19,9 @@ const pushHandler = `self.addEventListener('push', (event) => {
     data: { url: safeUrl },
     tag: data.tag || 'yabiso-notification',
     renotify: true,
+    requireInteraction: true,
+    silent: false,
+    vibrate: [200, 100, 200],
   }));
 });`;
 
