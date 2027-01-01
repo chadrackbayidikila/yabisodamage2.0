@@ -23,6 +23,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [lastAdded, setLastAdded] = useState<number | null>(null);
 
   const add = (product: Product) => {
+    // Le toucher « Ajouter » permet de proposer le suivi (les navigateurs exigent un geste du client).
+    if ('Notification' in window && Notification.permission === 'default') {
+      try { void Notification.requestPermission(); } catch { /* non pris en charge */ }
+    }
     setItems((prev) => ({ ...prev, [product.id]: (prev[product.id] ?? 0) + 1 }));
     setLastAdded(product.id);
     window.setTimeout(() => {
