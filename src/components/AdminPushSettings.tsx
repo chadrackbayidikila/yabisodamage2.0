@@ -87,9 +87,27 @@ export default function AdminPushSettings() {
         body: { action: 'test-admin' },
       });
       if (error || !data?.sent) throw new Error("Le test n'a pas pu être envoyé.");
-      setMessage('Test envoyé. Vérifie le centre de notifications de ton iPhone.');
+      setMessage('Test envoyé. Vérifie le centre de notifications de ton appareil.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Échec du test.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const sendAndroidTest = async () => {
+    if (!supabase || busy) return;
+    if (!window.confirm('Envoyer une notification de test à tous les appareils Android abonnés aux notifications de YA BISO DAMAGE ?')) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      const { data, error } = await supabase.functions.invoke('order-push', {
+        body: { action: 'test-customer-android' },
+      });
+      if (error || !data?.sent) throw new Error(data?.error || "Le test Android n'a pas pu être envoyé.");
+      setMessage(`Test envoyé à ${data.accepted} appareil(s) Android sur ${data.targets} abonnement(s). Verrouille l'écran du Samsung et attends sans ouvrir l'application.`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Échec du test Android.');
     } finally {
       setBusy(false);
     }
@@ -113,7 +131,7 @@ export default function AdminPushSettings() {
         ? <p className="mt-3 text-xs text-amber-200">Notifications indisponibles dans ce navigateur. Sur iPhone, installe YA BISO DAMAGE sur l'écran d'accueil.</p>
         : <>
           {!standalone && <p className="mt-3 flex items-start gap-2 rounded-xl bg-amber-500/10 p-3 text-xs leading-5 text-amber-200">
-            <Smartphone className="mt-0.5 h-4 t-4 shrink-0" />
+            <Smartphone className="mt-0.5 h-4 w-4 shrink-0" />
             Pour recevoir les alertes lorsque Safari est fermé, installe YA BISO DAMAGE sur l'écran d'accueil et ouvre-la depuis son icône.
           </p>}
           <div className="mt-4 flex flex-wrap gap-2">
@@ -123,7 +141,11 @@ export default function AdminPushSettings() {
             </button>
             <button type="button" onClick={() => void sendTest()} disabled={busy || !subscribed}
               className="rounded-xl border border-white/15 px-3 py-2.5 text-xs font-semibold text-white/80 disabled:opacity-40">
-              Envoyer un test
+              Envoyer un test admin
+            </button>
+            <button type="button" onClick={() => void sendAndroidTest()} disabled={busy}
+              className="rounded-xl border border-orange-300/40 px-3 py-2.5 text-xs font-semibold text-orange-100 disabled:opacity-40">
+              Tester les Android clients
             </button>
           </div>
         </>}
