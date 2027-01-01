@@ -1,25 +1,50 @@
 .welcome-screen {
-  position: fixed; inset: 0; min-height: 100dvh; display: grid;
+  position: fixed; inset: 0; min-height: 100dvh; display: grid; overflow: hidden;
   place-items: center; z-index: 9999; color: white;
-  background: radial-gradient(ellipse at 25% 18%, #09251d 0%, transparent 52%),
-    radial-gradient(ellipse at 72% 90%, #301a0d 0%, transparent 48%), #090d0b;
+  background: radial-gradient(ellipse at 25% 18%, #09251d 0%, transparent 55%),
+    radial-gradient(ellipse at 72% 85%, #301a0d 0%, transparent 52%), #070a09;
   font-family: system-ui, sans-serif;
 }
-.welcome-content { display: flex; flex-direction: column; align-items: center; gap: 24px; }
-.welcome-logo {
-  width: 96px; height: 96px; border-radius: 32px; display: grid; place-items: center;
-  background: linear-gradient(135deg, #248544, #ed6100);
-  border: 1px solid #ffffff55; box-shadow: 0 12px 45px #e8750026;
+.welcome-screen.yb-out { animation: yb-out .4s ease-in forwards; }
+.welcome-content { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.yb-stage { width: min(82vw, 320px); height: min(82vw, 320px); overflow: visible; animation: yb-rise .6s 2.7s cubic-bezier(.3,.8,.3,1) both; }
+.yb-g { stroke: #3ee07c; } .yb-o { stroke: #ff8a14; }
+
+/* 1. Le néon dessine le logo, une lumière ouvre la marche */
+.yb-neon { fill: none; stroke-width: 2; filter: drop-shadow(0 0 4px currentColor); animation: yb-gone .25s 2.2s forwards; }
+.yb-neon.yb-g { color: #3ee07c; } .yb-neon.yb-o { color: #ff8a14; }
+.yb-neon .yb-thin { stroke-width: .8; }
+.yb-draw { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: yb-draw 1.5s .2s cubic-bezier(.45,0,.35,1) forwards; }
+.yb-light { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-dasharray: .004 2; opacity: 0;
+  filter: drop-shadow(0 0 6px #ffd9a0); animation: yb-run 1.5s .2s cubic-bezier(.45,0,.35,1) forwards; }
+.yb-light.yb-thin { stroke-width: 2.8; }
+
+/* 2. La flèche traverse, puis l'éclat */
+.yb-comet { fill: #fff; opacity: 0; filter: drop-shadow(-6px 0 8px #ff8a14); animation: yb-comet .5s 1.75s cubic-bezier(.35,0,.65,1) forwards; }
+.yb-ring { fill: none; stroke: #ffb35c; stroke-width: 2; opacity: 0; animation: yb-ring .8s 2.2s ease-out forwards; }
+.yb-spark { stroke-width: 3; stroke-linecap: round; opacity: 0; animation: yb-spark .7s 2.2s ease-out forwards; }
+.yb-solid { opacity: 0; filter: drop-shadow(-5px 0 0 #3ee07c99) drop-shadow(5px 0 0 #ff8a1499); animation: yb-pop .55s 2.2s cubic-bezier(.2,1.6,.4,1) forwards; }
+
+/* 3. Le nom */
+.yb-name { margin-top: -52px; font-size: clamp(28px, 9vw, 40px); font-weight: 900; letter-spacing: .02em; white-space: nowrap;
+  text-shadow: -2px 0 #3ee07c99, 2px 0 #ff8a1499; opacity: 0; animation: yb-name .5s 2.9s ease-out forwards; }
+.yb-name span { background: linear-gradient(90deg, #5cda85, #ff9c18); color: transparent; background-clip: text; -webkit-background-clip: text; text-shadow: none; }
+.yb-line { width: 130px; height: 2px; background: linear-gradient(90deg, transparent, #5cda85, #ff9c18, transparent); transform: scaleX(0); animation: yb-line .5s 3.3s ease-out forwards; }
+.yb-hello { font-size: 13px; font-weight: 700; letter-spacing: .22em; color: #ffffffb3; opacity: 0; animation: yb-show .6s 3.6s forwards; }
+
+@keyframes yb-draw { to { stroke-dashoffset: 0; } }
+@keyframes yb-run { 0% { opacity: 1; stroke-dashoffset: 0; } 92% { opacity: 1; } 100% { opacity: 0; stroke-dashoffset: -1; } }
+@keyframes yb-gone { to { opacity: 0; } }
+@keyframes yb-comet { 0% { opacity: 0; transform: translate(-260px, 190px) rotate(-36deg); } 15% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; transform: translate(0, 0) rotate(-36deg); } }
+@keyframes yb-ring { 0% { opacity: 1; transform: scale(.6); } 100% { opacity: 0; transform: scale(2.3); } }
+@keyframes yb-spark { 0% { opacity: 1; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes yb-pop { 0% { opacity: 0; transform: scale(1.35); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes yb-rise { to { transform: translateY(-22px) scale(.82); } }
+@keyframes yb-name { from { opacity: 0; filter: blur(8px); transform: translateY(14px); } to { opacity: 1; filter: none; transform: none; } }
+@keyframes yb-line { to { transform: scaleX(1); } }
+@keyframes yb-show { to { opacity: 1; } }
+@keyframes yb-out { to { opacity: 0; transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) {
+  .yb-neon, .yb-light, .yb-comet, .yb-ring, .yb-spark { display: none; }
+  .yb-stage, .yb-solid, .yb-name, .yb-line, .yb-hello { animation-duration: .01s; animation-delay: 0s; }
 }
-.welcome-logo svg { width: 48px; height: 48px; }
-.welcome-title {
-  font-size: 18px; font-weight: 750; letter-spacing: .12em; text-align: center;
-  background: linear-gradient(90deg, #5cda85, #ff9c18); color: transparent;
-  background-clip: text; -webkit-background-clip: text;
-}
-.welcome-dots { display: flex; gap: 10px; align-items: center; height: 16px; }
-.welcome-dots span { width: 8px; height: 8px; border-radius: 50%; background: #ff8210; animation: welcome-pulse 1s infinite ease-in-out; }
-.welcome-dots span:nth-child(2) { animation-delay: .16s; }
-.welcome-dots span:nth-child(3) { animation-delay: .32s; }
-@keyframes welcome-pulse { 0%, 80%, 100% { opacity: .35; transform: scale(.8); } 40% { opacity: 1; transform: scale(1.25); } }
-@media (prefers-reduced-motion: reduce) { .welcome-dots span { animation: none; } }
