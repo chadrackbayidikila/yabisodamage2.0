@@ -40,12 +40,10 @@ function holidayFor(day: string) {
   const easterMonday = new Date(easter.getTime() + 86400000);
   const fixed: Record<string, string> = {
     [`${year}-01-01`]: 'Nouvel An',
-    [`${year}-03-08`]: 'Journée internationale des droits des femmes',
     [`${year}-05-01`]: 'Fête du Travail',
     [`${year}-06-10`]: 'Journée de la réconciliation',
     [`${year}-08-15`]: 'Fête de l’Indépendance',
     [`${year}-11-01`]: 'Toussaint',
-    [`${year}-11-28`]: 'Proclamation de la République',
     [`${year}-12-25`]: 'Noël',
   };
   if (fixed[day]) return fixed[day];
@@ -160,9 +158,11 @@ Deno.serve(async (req) => {
     if (existing?.sent_at) return reply({ skipped: true, reason: 'Déjà envoyé' });
     const staleBefore = new Date(Date.now() - 10 * 60 * 1000).toISOString();
     if (!existing?.locked_at || existing.locked_at < staleBefore) {
-      const { data: claimed } = await db.from('promo_log').update({ locked_at: now, last_error: null })
-        .eq('day', day).eq('slot', slot).is('sent_at', null).eq('locked_at', existing.locked_at)
-        .select('day').maybeSingle();
+      let claimQuery = db.from('promo_log').update({ locked_at: now, last_error: null })
+        .eq('day', day).eq('slot', slot).is('sent_at', null);
+      if (existing?.locked_at) claimQuery = claimQuery.eq('locked_at', existing.locked_at);
+      else claimQuery = claimQuery.is('locked_at', null);
+      const { data: claimed } = await claimQuery.select('day').maybeSingle();
       if (!claimed) return reply({ skipped: true, reason: 'Envoi déjà en cours' });
       claimError = null;
     } else {
