@@ -6,6 +6,7 @@ import AdminReferrals from '@/components/AdminReferrals';
 
 type StatRow = { kind: 'order' | 'visit' | 'install'; jour: number; semaine: number; mois: number; annee: number };
 type Period = 'jour' | 'semaine' | 'mois' | 'annee';
+type HistoryRow = { year: number; kind: 'order' | 'visit' | 'install'; total: number };
 type OrderRow = { id: string; created_at: string; customer_name: string; customer_phone: string | null; neighborhood: string; payment_method: string; items: { name: string; quantity: number }[]; subtotal_xaf: number; status: 'received' | 'confirmed' | 'preparing' | 'delivering' | 'delivered' | 'cancelled'; payment_status: 'unpaid' | 'paid' | 'refunded'; customer_note?: string | null };
 const ORDER_STATUSES: { value: OrderRow['status']; label: string }[] = [
   { value: 'received', label: 'Reçue' }, { value: 'confirmed', label: 'Confirmée' },
@@ -58,6 +59,8 @@ export default function Admin() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [rows, setRows] = useState<StatRow[] | null>(null);
+  const [historyRows, setHistoryRows] = useState<HistoryRow[]>([]);
+  const [historyYear, setHistoryYear] = useState('all');
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [ordersError, setOrdersError] = useState('');
@@ -73,12 +76,16 @@ export default function Admin() {
     if (!supabase || !owner) return;
     setLoading(true);
     setError('');
-    const { data, error: queryError } = await supabase.rpc('dashboard_stats');
-    if (queryError) {
+    const [{ data, error: queryError }, { data: history, error: historyError }] = await Promise.all([
+      supabase.rpc('dashboard_stats'),
+      supabase.rpc('dashboard_stats_history'),
+    ]);
+    if (queryError || historyError) {
       setRows(null);
       setError("Les statistiques n'ont pas pu être chargées. Vérifie les droits Supabase et la connexion.");
     } else {
       setRows((data ?? []) as StatRow[]);
+      setHistoryRows((history ?? []) as HistoryRow[]);
       setUpdatedAt(new Date());
     }
     setLoading(false);
@@ -219,6 +226,13 @@ export default function Admin() {
   const signOut = async () => { await supabase?.auth.signOut(); setRows(null); setEmail(''); setPassword(''); setTab('accueil'); };
 
   const paidDeliveredRevenue = useMemo(() => orders.filter((o) => o.status === 'delivered' && o.payment_status === 'paid').reduce((sum, o) => sum + o.subtotal_xaf, 0), [orders]);
+  const historyYears = useMemo(() => [...new Set(historyRows.filter((row) => row.year > 0).map((row) => row.year))].sort((a, b) => b - a), [historyRows]);
+  const historyTotals = useMemo(() => {
+    const selected = historyYear === 'all' ? historyRows.filter((row) => row.year === 0) : historyRows.filter((row) => row.year === Number(historyYear));
+    const get = (kind: HistoryRow['kind']) => selected.find((row) => row.kind === kind)?.total ?? 0;
+    return { visits: get('visit'), installs: get('install'), orders: get('order') };
+  }, [historyRows, historyYear]);
+
   const values = useMemo(() => {
     const get = (kind: StatRow['kind']) => rows?.find((row) => row.kind === kind)?.[period] ?? 0;
     return { visits: get('visit'), installs: get('install'), orders: get('order') };
@@ -289,6 +303,22 @@ export default function Admin() {
               <Metric title="Installations PWA" value={values.installs} hint="Première installation par appareil" icon={Download} />
               <Metric title="Commandes envoyées" value={values.orders} hint="Clics de commande WhatsApp enregistrés" icon={ShoppingBag} onClick={() => openTab('commandes')} />
             </section>}
+
+          <section className="glass rounded-2xl p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div><h2 className="font-display text-xl font-bold">Historique complet</h2><p className="mt-1 text-sm text-white/45">Statistiques conservées, année par année, sans limite de 20 ans.</p></div>
+              <select aria-label="Année des statistiques historiques" value={historyYear} onChange={(event) => setHistoryYear(event.target.value)} className="rounded-xl border border-white/10 bg-ink-950 px-3 py-2 text-sm text-white">
+                <option value="all">Toutes les années</option>
+                {historyYears.map((year) => <option key={year} value={String(year)}>{year}</option>)}
+              </select>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <Metric title="Visiteurs" value={historyTotals.visits} hint={historyYear === 'all' ? 'Total historique' : 'Sur cette année'} icon={Eye} />
+              <Metric title="Installations PWA" value={historyTotals.installs} hint={historyYear === 'all' ? 'Total historique' : 'Sur cette année'} icon={Download} />
+              <Metric title="Commandes enregistrées" value={historyTotals.orders} hint={historyYear === 'all' ? 'Total historique' : 'Sur cette année'} icon={ShoppingBag} />
+            </div>
+            {historyRows.length === 0 && <p className="text-xs text-amber-300">Aucune donnée historique n’est disponible pour le moment.</p>}
+          </section>
 
           <section className="grid gap-3 lg:grid-cols-2">
             <article className="glass rounded-2xl p-5">
