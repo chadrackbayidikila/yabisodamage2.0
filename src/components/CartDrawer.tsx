@@ -17,6 +17,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { supabase, track } from '@/lib/stats';
+import CartNotifications, { linkOrderPush } from '@/components/CartNotifications';
 import { useCart } from '@/context/CartContext';
 import {
   QUARTIERS,
@@ -159,6 +160,7 @@ export default function CartDrawer() {
     } catch { /* stockage indisponible */ }
     window.dispatchEvent(new Event('yb-order'));
     track('order');
+    await linkOrderPush(data.orderId);
     if (data.url) {
       window.location.href = data.url;
       return;
@@ -511,6 +513,8 @@ export default function CartDrawer() {
                       <input id="payer" type="tel" inputMode="tel" value={payer || phone} onChange={(e) => setPayer(e.target.value)} placeholder="06 123 45 67" className="mt-2 w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-base text-white placeholder:text-white/30" />
                     </div>
                   )}
+
+                  <CartNotifications />
 
                   <button type="button" onClick={() => void payOnline()} disabled={!isOnline || paying} className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-brand-green via-emerald-600 to-brand-orange px-6 py-4 font-display text-sm font-bold text-white disabled:opacity-50">
                     <Send className="w-5 h-5" />
