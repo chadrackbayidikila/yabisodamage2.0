@@ -49,8 +49,11 @@ function holidayFor(day: string) {
     [`${year}-12-25`]: 'Noël',
   };
   if (fixed[day]) return fixed[day];
-  if (day === isoDay(easter)) return 'Pâques';
+  const ascension = new Date(easter.getTime() + 39 * 86400000);
+  const pentecostMonday = new Date(easter.getTime() + 50 * 86400000);
   if (day === isoDay(easterMonday)) return 'Lundi de Pâques';
+  if (day === isoDay(ascension)) return 'Ascension';
+  if (day === isoDay(pentecostMonday)) return 'Lundi de Pentecôte';
   return null;
 }
 
@@ -75,10 +78,18 @@ const regular: Record<number, Array<{ title: string; body: string }>> = {
   ],
 };
 
-function chooseMessage(day: string, slot: number, holiday: string | null) {
+function celebrationFor(day: string) {
+  if (day.endsWith('-03-08')) return 'Journée internationale des droits des femmes';
+  if (day.endsWith('-11-28')) return 'Fête de la République';
+  if (day.endsWith('-12-31')) return 'Réveillon du Nouvel An';
+  return null;
+}
+
+function chooseMessage(day: string, slot: number, holiday: string | null, celebration: string | null) {
   const year = Number(day.slice(0, 4));
   const month = day.slice(5, 7), date = day.slice(8, 10);
-  const festive = holiday === 'Noël' || holiday === 'Nouvel An' || holiday === 'Pâques';
+  const special = holiday || celebration;
+  const festive = holiday === 'Noël' || holiday === 'Nouvel An' || celebration === 'Réveillon du Nouvel An' || day === isoDay(easterSunday(year));
   let pool: Array<{ title: string; body: string }>;
   if (festive) {
     pool = [
@@ -91,6 +102,12 @@ function chooseMessage(day: string, slot: number, holiday: string | null) {
       { title: `🇨🇬 Bonne fête : ${holiday} !`, body: 'Profitez pleinement de ce jour férié. Faites-vous plaisir et commandez vos envies sur YA BISO DAMAGE.' },
       { title: '🌟 Profitez bien de votre jour férié !', body: `C’est ${holiday} : accordez-vous une pause et laissez YA BISO DAMAGE vous régaler.` },
       { title: '💚 Un jour spécial, un bon repas !', body: `En cette journée de ${holiday}, profitez de vos proches et découvrez les plats disponibles chez nos partenaires.` },
+    ];
+  } else if (celebration) {
+    pool = [
+      { title: `🎉 Belle journée de ${celebration} !`, body: 'Toute l’équipe YA BISO DAMAGE vous souhaite une belle journée. Profitez-en pour partager un bon repas.' },
+      { title: '💚 YA BISO DAMAGE célèbre cette journée avec vous', body: `À l’occasion de ${celebration}, nous vous envoyons nos meilleures pensées et une invitation gourmande.` },
+      { title: '✨ Une journée spéciale à Brazzaville', body: `Célébrez ${celebration} avec vos proches et découvrez les gourmandises disponibles sur YA BISO DAMAGE.` },
     ];
   } else {
     pool = regular[slot] ?? regular[13];
@@ -165,7 +182,8 @@ Deno.serve(async (req) => {
 
   webpush.setVapidDetails('mailto:chadrackbayidikila150@gmail.com', keys.public_key, keys.private_key);
   const holiday = holidayFor(day);
-  const message = chooseMessage(day, slot, holiday);
+  const celebration = celebrationFor(day);
+  const message = chooseMessage(day, slot, holiday, celebration);
   const results = await Promise.allSettled(subscribers.map((subscriber) =>
     webpush.sendNotification(subscriber.subscription as never, JSON.stringify({
       title: message.title,
@@ -196,5 +214,5 @@ Deno.serve(async (req) => {
       title: message.title, body: message.body,
     }).eq('day', day).eq('slot', slot);
   }
-  return reply({ sent: delivered, failed: results.length - delivered, holiday });
+  return reply({ sent: delivered, failed: results.length - delivered, holiday, celebration });
 });
