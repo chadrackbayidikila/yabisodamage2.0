@@ -136,7 +136,7 @@ Deno.serve(async (req) => {
     const { data: existing } = await db.from('promo_log').select('locked_at,sent_at').eq('day', day).eq('slot', slot).maybeSingle();
     if (existing?.sent_at) return reply({ skipped: true, reason: 'Déjà envoyé' });
     const staleBefore = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-    if (existing?.locked_at && existing.locked_at < staleBefore) {
+    if (!existing?.locked_at || existing.locked_at < staleBefore) {
       const { data: claimed } = await db.from('promo_log').update({ locked_at: now, last_error: null })
         .eq('day', day).eq('slot', slot).is('sent_at', null).eq('locked_at', existing.locked_at)
         .select('day').maybeSingle();
