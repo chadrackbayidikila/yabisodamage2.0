@@ -88,7 +88,6 @@ function celebrationFor(day: string) {
 function chooseMessage(day: string, slot: number, holiday: string | null, celebration: string | null) {
   const year = Number(day.slice(0, 4));
   const month = day.slice(5, 7), date = day.slice(8, 10);
-  const special = holiday || celebration;
   const festive = holiday === 'Noël' || holiday === 'Nouvel An' || celebration === 'Réveillon du Nouvel An' || day === isoDay(easterSunday(year));
   let pool: Array<{ title: string; body: string }>;
   if (festive) {
@@ -132,6 +131,13 @@ Deno.serve(async (req) => {
       subscription,
     }, { onConflict: 'endpoint' });
     return error ? reply({ error: 'Enregistrement impossible' }, 500) : reply({ subscribed: true });
+  }
+
+  if (body.action === 'status') {
+    const endpoint = typeof body.endpoint === 'string' ? body.endpoint : '';
+    if (!validEndpoint(endpoint)) return reply({ error: 'Abonnement invalide' }, 400);
+    const { data } = await db.from('promo_subscribers').select('endpoint').eq('endpoint', endpoint).maybeSingle();
+    return reply({ subscribed: Boolean(data) });
   }
 
   if (body.action === 'unsubscribe') {
