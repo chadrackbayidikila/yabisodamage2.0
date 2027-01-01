@@ -13,6 +13,8 @@ export default function PromoNotifications() {
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+  const [manageOpen, setManageOpen] = useState(false);
 
   useEffect(() => {
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
@@ -26,10 +28,13 @@ export default function PromoNotifications() {
         const registration = await navigator.serviceWorker.ready;
         const subscription = await registration.pushManager.getSubscription();
         if (subscription && supabase) {
-          await supabase.functions.invoke('promo-push', {
-            body: { action: 'subscribe', subscription: subscription.toJSON() },
+          const { data } = await supabase.functions.invoke('promo-push', {
+            body: { action: 'status', endpoint: subscription.endpoint },
           });
-          return;
+          if (data?.subscribed) {
+            if (active) setSubscribed(true);
+            return;
+          }
         }
         const dismissed = Number(localStorage.getItem(PROMPT_KEY) || 0);
         if (active && Date.now() - dismissed > 7 * 24 * 60 * 60 * 1000) setVisible(true);
@@ -73,6 +78,7 @@ export default function PromoNotifications() {
         body: { action: 'subscribe', subscription: subscription.toJSON() },
       });
       if (error) throw new Error('Impossible d’activer les notifications. Réessayez.');
+      setSubscribed(true);
       setMessage('C’est activé ! YA BISO DAMAGE vous donnera bientôt de bonnes idées gourmandes.');
       window.setTimeout(() => setVisible(false), 4500);
       try { localStorage.removeItem(PROMPT_KEY); } catch { /* stockage indisponible */ }
@@ -83,9 +89,38 @@ export default function PromoNotifications() {
     }
   };
 
-  if (!visible) return null;
+  const disable = async () => {
+    if (!supabase || busy) return;
+    setBusy(true);
+    try {
+      const subscription = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+      if (subscription) {
+        const { error } = await supabase.functions.invoke('promo-push', {
+          body: { action: 'unsubscribe', endpoint: subscription.endpoint },
+        });
+        if (error) throw new Error('Impossible de désactiver les offres pour le moment.');
+      }
+      setSubscribed(false);
+      setManageOpen(false);
+      try { localStorage.setItem(PROMPT_KEY, String(Date.now())); } catch { /* stockage indisponible */ }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Désactivation impossible.');
+      setManageOpen(true);
+    } finally { setBusy(false); }
+  };
 
-  return <aside className="fixed bottom-24 left-3 right-3 z-[70] mx-auto max-w-sm rounded-2xl border border-emerald-400/25 bg-ink-900 p-4 text-white shadow-2xl">
+  return <>
+    {subscribed && <div className="fixed bottom-24 right-3 z-[69]">
+      {manageOpen && <div className="mb-2 w-64 rounded-xl border border-white/10 bg-ink-900 p-3 text-white shadow-xl">
+        <p className="text-sm font-semibold">Alertes commerciales activées</p>
+        <p className="mt-1 text-xs text-white/60">Les notifications de commande restent actives même si vous désactivez les offres.</p>
+        <button type="button" onClick={() => void disable()} disabled={busy} className="mt-3 text-xs font-bold text-orange-300 disabled:opacity-50">{busy ? 'Désactivation…' : 'Désactiver les offres'}</button>
+      </div>}
+      <button type="button" onClick={() => setManageOpen((value) => !value)} aria-label="Gérer les notifications commerciales" className="ml-auto flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-ink-900 text-emerald-300 shadow-lg">
+        <Bell className="h-4 w-4" />
+      </button>
+    </div>}
+    {!visible ? null : <aside className="fixed bottom-24 left-3 right-3 z-[70] mx-auto max-w-sm rounded-2xl border border-emerald-400/25 bg-ink-900 p-4 text-white shadow-2xl">
     <div className="flex items-start gap-3">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300">
         <Bell className="h-5 w-5" />
@@ -108,5 +143,6 @@ export default function PromoNotifications() {
       </button>
     </div>
     {message && <p role="status" className="mt-3 text-xs leading-5 text-emerald-200">{message}</p>}
-  </aside>;
+  </aside>}
+  </>;
 }
