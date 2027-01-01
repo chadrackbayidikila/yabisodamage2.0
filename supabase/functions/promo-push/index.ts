@@ -109,8 +109,9 @@ function chooseMessage(day: string, slot: number, holiday: string | null, celebr
   } else {
     pool = regular[slot] ?? regular[13];
   }
-  const seed = [...`${year}-${month}-${date}-${slot}`].reduce((sum, char) => sum + char.charCodeAt(0), 0);
-  return pool[seed % pool.length];
+  const dayNumber = Math.floor((Date.UTC(year, Number(month) - 1, Number(date)) - Date.UTC(year, 0, 1)) / 86400000);
+  const slotOffset = slot === 9 ? 0 : slot === 13 ? 1 : 2;
+  return pool[(dayNumber + slotOffset) % pool.length];
 }
 
 Deno.serve(async (req) => {
