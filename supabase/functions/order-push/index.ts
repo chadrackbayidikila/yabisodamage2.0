@@ -12,7 +12,7 @@ Deno.serve(async (req) => {
   if (!keys) return out({ error: 'Push indisponible' }, 503);
   webpush.setVapidDetails('mailto:chadrackbayidikila150@gmail.com', keys.public_key, keys.private_key);
   const owner = async () => {
-    const token = (req.headers.get('Authorization') || '').replace(/^Bearer\\s+/i, '');
+    const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
     if (!token) return false;
     const { data, error } = await db.auth.getUser(token);
     return !error && data.user?.email?.toLowerCase() === 'chadrackbayidikila150@gmail.com';
@@ -72,6 +72,23 @@ Deno.serve(async (req) => {
     if (!data?.length) return out({ error: 'Aucun appareil administrateur abonné' }, 409);
     const results = await Promise.allSettled(data.map((x) => send(x.subscription, '🔔 Test YA BISO DAMAGE', 'Les notifications de votre application sont opérationnelles.', '/#admin')));
     return out({ sent: results.some((x) => x.status === 'fulfilled') });
+  }
+  if (b.action === 'test-customer-android') {
+    if (!(await owner())) return out({ error: 'Accès refusé' }, 403);
+    const { data, error } = await db.from('order_push').select('subscription');
+    if (error) return out({ error: 'Lecture des abonnements impossible' }, 500);
+    const byEndpoint = new Map<string, unknown>();
+    for (const row of data || []) {
+      const sub = row.subscription as { endpoint?: string } | null;
+      if (sub?.endpoint?.startsWith('https://fcm.googleapis.com/')) byEndpoint.set(sub.endpoint, sub);
+    }
+    const targets = [...byEndpoint.values()];
+    if (!targets.length) return out({ error: 'Aucun abonnement Android FCM trouvé', sent: false }, 409);
+    const results = await Promise.allSettled(targets.map((sub) =>
+      send(sub, '🔔 Test notifications YA BISO DAMAGE', 'Test Android : si tu vois ce message sans avoir rouvert l’application, les notifications en arrière-plan fonctionnent.', '/')
+    ));
+    const accepted = results.filter((result) => result.status === 'fulfilled').length;
+    return out({ sent: accepted > 0, targets: targets.length, accepted, rejected: targets.length - accepted });
   }
   if (b.action === 'dispatch' && typeof b.eventId === 'string') return out({ sent: await dispatch(b.eventId) });
   return out({ error: 'Demande refusée' }, 400);
